@@ -497,6 +497,25 @@ a.metric-card:hover { border-color: #a8bfa7; box-shadow: 0 4px 11px #12372a12; }
   border-color: #bd9d30;
 }
 body { min-width: 0; }
+
+/* Five kitchen departments, with balanced rows on smaller screens. */
+.simple-department-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.usage-card-items { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; }
+.simple-department-card.usage-accent-4 { --accent: #63783d; --tint: #eaf0dd; }
+@media (min-width: 901px) and (max-width: 1350px) {
+  .simple-department-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .simple-department-grid > .simple-department-card { grid-column: span 2; }
+  .simple-department-grid > .simple-department-card:nth-child(4) { grid-column: 2 / span 2; }
+  .simple-department-grid > .simple-department-card:nth-child(5) { grid-column: 4 / span 2; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .simple-department-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .simple-department-grid > .simple-department-card { grid-column: span 2; }
+  .simple-department-grid > .simple-department-card:nth-child(5) { grid-column: 2 / span 2; }
+}
+@media (max-width: 640px) {
+  .simple-department-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 480px) {
   .table-toolbar select.control {
     flex: 1 1 100%;

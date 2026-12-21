@@ -4,7 +4,8 @@ import { createMockService, STORAGE_KEY } from '../src/services/mockService.js';
 import { createSeed } from '../src/services/seed.js';
 import { getBalance, validateTimeline, buildCountRows, stockAdjustments } from '../src/services/ledger.js';
 import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, departmentBalance, departmentCountRows,
-  validateDepartmentTimeline, departmentUsageRows, usageEntryTimeLabel, centralUnitCost, quantitiesByUnit } from '../src/services/departmentLedger.js';
+  validateDepartmentTimeline, departmentUsageRows, usageEntryTimeLabel, centralUnitCost, quantitiesByUnit,
+  kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../src/services/departmentLedger.js';
 
 const first = { id: 'ADM-001' }, second = { id: 'ADM-002' };
 const fixed = new Date('2026-12-18T09:00:00Z'), date = '2026-12-18';
@@ -39,11 +40,12 @@ function legacyFixture() {
 
 test('new demo has only central kitchen inventory and valid stock timelines', () => {
   const state = createSeed(fixed);
-  assert.deepEqual(KITCHEN_DEPARTMENTS,['South Indian','Punjabi','Pantry','Chinese']);
+  assert.deepEqual(KITCHEN_DEPARTMENTS,['Punjabi','Pantry','Chinese','Tandoor','Chapati']);
   assert.deepEqual(KITCHEN_CATEGORIES,['Cold Items','Kirana Items']);
   assert.equal(state.departmentTransactions.length,0);
   assert.equal(state.departmentCounts.length,0);
-  assert.equal(new Set(state.departmentUsageRecords.map(r => r.department)).size,4);
+  assert.deepEqual([...new Set(state.departmentUsageRecords.map(r => r.department))].sort(),[...KITCHEN_DEPARTMENTS].sort());
+  assert.deepEqual(kitchenDepartmentFilterOptions(state),KITCHEN_DEPARTMENTS);
   for (const item of state.items) validateTimeline(state.transactions,item.id);
   assert.ok(state.departmentUsageRecords.every(r => r.source === 'central'));
 });
@@ -71,12 +73,33 @@ test('legacy stock is reconciled once without changing earlier transactions or c
   assert.equal(storage.getItem(STORAGE_KEY),saved);
   assert.throws(() => service.deleteDepartmentUsage('USE-00001','Wrong entry',first),/read-only/);
   assert.throws(() => service.recordDepartmentUsage({ itemId: 'K-00001', department: 'South Indian',
-    date: '2026-12-17', usageTime: '12:00', usedQuantity: 1, submissionId: 'old' },first),/read-only/);
+    date: '2026-12-17', usageTime: '12:00', usedQuantity: 1, submissionId: 'old' },first),/valid kitchen department/);
   assert.equal(departmentUsageRows(state).length,1);
+  assert.deepEqual(kitchenDepartmentFilterOptions(state),[...KITCHEN_DEPARTMENTS,'South Indian']);
+  assert.equal(kitchenDepartmentLabel('South Indian'),'South Indian (archived)');
   assert.equal(usageEntryTimeLabel(departmentUsageRows(state)[0]),'Time not recorded');
   service.recordDepartmentUsage({ itemId: 'K-00001', department: 'Pantry', date, usageTime: '12:00',
     usedQuantity: 2, wastedQuantity: 0.5, reason: 'Spillage', submissionId: 'new' },first);
   assert.equal(getBalance(service.read().transactions,'K-00001').available,5);
+});
+
+test('archived central usage stays read-only and is never reassigned', () => {
+  const { service, storage } = setup();
+  const item = service.addItem({ name: 'Archived usage rice', category: 'Kirana Items', unit: 'Kilogram',
+    minStock: 0, initialQuantity: 10 },first).result;
+  const data = { itemId: item.id, department: 'Tandoor', date, usageTime: '12:00',
+    usedQuantity: 2, submissionId: 'archive-fixture' };
+  const record = service.recordDepartmentUsage(data,first).result;
+  const fixture = service.read();
+  fixture.departmentUsageRecords.find(r => r.id === record.id).department = 'South Indian';
+  fixture.transactions.filter(t => t.usageId === record.id).forEach(t => { t.kitchenDepartment = 'South Indian'; });
+  storage.setItem(STORAGE_KEY,JSON.stringify(fixture));
+  const original = storage.getItem(STORAGE_KEY);
+  assert.throws(() => service.recordDepartmentUsage({ ...data, department: 'South Indian', submissionId: 'new' },first),/valid kitchen department/);
+  assert.throws(() => service.updateDepartmentUsage(record.id,{ ...data, submissionId: 'correction' },'Correction',first),/read-only/);
+  assert.throws(() => service.deleteDepartmentUsage(record.id,'Correction',first),/read-only/);
+  assert.equal(storage.getItem(STORAGE_KEY),original);
+  assert.equal(departmentUsageRows(service.read()).find(r => r.id === record.id).department,'South Indian');
 });
 
 test('invalid legacy balances fail atomically and leave the original data intact', () => {

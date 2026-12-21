@@ -12,7 +12,7 @@ test('reports reflect central deductions and filter department usage and waste',
   const admin = { id: 'ADM-001' }, other = { id: 'ADM-002' }, date = '2026-12-18';
   const item = service.addItem({ name: 'Report Test Rice', category: 'Kirana Items', unit: 'Kilogram',
     minStock: 1, initialQuantity: 10, date },admin).result;
-  service.recordDepartmentUsage({ itemId: item.id, department: 'South Indian', date, usageTime: '12:15',
+  service.recordDepartmentUsage({ itemId: item.id, department: 'Tandoor', date, usageTime: '12:15',
     submissionId: 'report-test', usedQuantity: 2, wastedQuantity: 0.5, reason: 'Spillage' },other);
   const state = service.read();
   assert.equal(REPORTS.length,4);
@@ -23,7 +23,7 @@ test('reports reflect central deductions and filter department usage and waste',
   assert.equal(getBalance(state.transactions,item.id).available,7.5);
   for (const [source,quantity] of [['dept-daily',2],['dept-waste',0.5]]) {
     const report = REPORTS.find(r => r.source === source);
-    const filtered = reportRows(state,report,{ date, kitchenDepartment: 'South Indian',
+    const filtered = reportRows(state,report,{ date, kitchenDepartment: 'Tandoor',
       category: 'Kirana Items', item: item.name, admin: 'Nisha Patel' });
     assert.equal(filtered.length,1);
     assert.equal(filtered[0].quantity,quantity);

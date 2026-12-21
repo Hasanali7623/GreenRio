@@ -41,9 +41,12 @@ export function validateTimeline(transactions, itemId) {
   }
   return balance;
 }
+export function isLowStock(available, min) {
+  return min != null && String(min).trim() !== '' && Number.isFinite(Number(min)) && available <= Number(min);
+}
 export function stockStatus(available, min) {
   if (available <= 0) return 'Out of stock';
-  if (available <= min) return 'Low stock';
+  if (isLowStock(available, min)) return 'Low stock';
   return 'In stock';
 }
 export function countRange(kind, period) {

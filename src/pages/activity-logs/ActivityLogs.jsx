@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
-import { KITCHEN_DEPARTMENTS } from '../../services/departmentLedger.js';
+import { kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../../services/departmentLedger.js';
 import DateInput from '../../components/forms/DateInput.jsx';
 import { useInventory } from '../../context/InventoryContext.jsx';
 import { timestampDate, formatDate, timeIST } from '../../utils/dates.js';
@@ -84,7 +84,7 @@ export default function ActivityLogs() {
         <Select aria-label="Department" value={department} onChange={e => setDepartment(e.target.value)}>
           {['All departments','Banquet','Kitchen'].map(d => <option key={d}>{d}</option>)}</Select>
         <Select aria-label="Kitchen department" value={kitchenDepartment} onChange={e => setKitchenDepartment(e.target.value)}>
-          {['All kitchen departments',...KITCHEN_DEPARTMENTS].map(d => <option key={d}>{d}</option>)}</Select>
+          {['All kitchen departments',...kitchenDepartmentFilterOptions(state)].map(d => <option key={d} value={d}>{kitchenDepartmentLabel(d)}</option>)}</Select>
         <Select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
           {['All categories','Banquet','Cold Items','Kirana Items'].map(c => <option key={c}>{c}</option>)}</Select>
         <Select aria-label="Action" value={action} onChange={e => setAction(e.target.value)}>

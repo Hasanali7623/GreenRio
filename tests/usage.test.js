@@ -14,7 +14,7 @@ function setup() {
   const service = createMockService(storage,() => new Date('2026-12-18T09:00:00Z'));
   const item = service.addItem({ name: 'Usage Test Rice', category: 'Kirana Items', unit: 'Kilogram',
     minStock: 0, initialQuantity: 10, initialPrice: 100 },admin).result;
-  const data = { date, usageTime: '12:15', department: 'South Indian', itemId: item.id,
+  const data = { date, usageTime: '12:15', department: 'Chapati', itemId: item.id,
     usedQuantity: 2.25, wastedQuantity: 0.25, reason: 'Spillage', remarks: 'Lunch', submissionId: 'test-1' };
   return { service, storage, item, data };
 }
@@ -29,7 +29,7 @@ test('usage and wastage deduct central stock once and preserve actual and creati
   assert.equal(getBalance(state.transactions,item.id).available,7.5);
   assert.equal(state.transactions.find(t => t.id === record.eventIds[1]).estimatedCost,25);
   assert.equal(state.departmentTransactions.length,0);
-  assert.ok(state.logs.slice(-2).every(l => l.adminId === 'ADM-002' && l.kitchenDepartment === 'South Indian'));
+  assert.ok(state.logs.slice(-2).every(l => l.adminId === 'ADM-002' && l.kitchenDepartment === 'Chapati'));
   const row = buildCountRows(state,'daily',date,'Kirana Items').find(r => r.itemId === item.id);
   assert.deepEqual([row.incoming,row.consumption,row.wastage,row.expected],[10,2.25,0.25,7.5]);
   const report = REPORTS.find(r => r.source === 'dept-waste');

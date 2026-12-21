@@ -2,7 +2,7 @@ import admins from '../data/admins.json' with { type: 'json' };
 import { createSeed } from './seed.js';
 import { todayIST, timeValueIST, isTime, isDate, round, UNITS } from '../utils/dates.js';
 import { getBalance, validateTimeline, LOSS_TYPES, buildCountRows, countKey, countRange } from './ledger.js';
-import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, WASTAGE_REASONS, departmentBalance,
+import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, WASTAGE_REASONS, isKnownKitchenDepartment, departmentBalance,
   validateDepartmentTimeline, centralUnitCost, departmentUnitCost, estimatedCost } from './departmentLedger.js';
 
 export const STORAGE_KEY = 'halitech.stock.demo.v1';
@@ -15,6 +15,10 @@ function numeric(value, label, allowZero = false) {
     n <= 100000000 && Math.abs(n * 1000 - Math.round(n * 1000)) < 0.000001,
   `${label} must be ${allowZero ? 'zero or greater' : 'greater than zero'} with up to three decimal places.`);
   return round(n);
+}
+function stockAlert(value, category) {
+  if (category !== 'Banquet' && (value == null || String(value).trim() === '')) return null;
+  return numeric(value, category === 'Banquet' ? 'Minimum stock' : 'Low stock alert', true);
 }
 function actorFor(actor) {
   const admin = admins.find(a => a.id === actor?.id);
@@ -116,7 +120,7 @@ export function createMockService(storage, clock = () => new Date()) {
       if (!quantity) continue;
       const item = state.items.find(i => i.id === itemId);
       required(item && !item.deletedAt && KITCHEN_CATEGORIES.includes(item.category) &&
-        KITCHEN_DEPARTMENTS.includes(department), 'An outstanding department balance needs review before kitchen stock can be consolidated.');
+        isKnownKitchenDepartment(department), 'An outstanding department balance needs review before kitchen stock can be consolidated.');
       const before = getBalance(state.transactions, itemId).available;
       const reconciliationId = 'KITCHEN-' + itemId + '-' + department.replaceAll(' ', '-');
       const unitCost = departmentUnitCost(state, department, itemId, date);
@@ -184,6 +188,7 @@ export function createMockService(storage, clock = () => new Date()) {
   function voidUsage(state, admin, id, reason) {
     const record = state.departmentUsageRecords.find(r => r.id === id && !r.voidedAt);
     required(record && record.source === 'central', 'Earlier department entries are read-only.');
+    required(KITCHEN_DEPARTMENTS.includes(record.department), 'Archived department entries are read-only.');
     required(String(reason || '').trim().length >= 3, 'Enter a reason of at least 3 characters.');
     const item = activeItem(state, record.itemId);
     unlocked(state, item.category, record.date);
@@ -205,7 +210,7 @@ export function createMockService(storage, clock = () => new Date()) {
     required(categories.includes(data.category), 'Select a valid category.');
     const unit = data.category === 'Banquet' ? 'Piece' : data.unit;
     required(UNITS.includes(unit), 'Select a supported unit.');
-    const minStock = numeric(data.minStock, 'Minimum stock', true);
+    const minStock = stockAlert(data.minStock, data.category);
     const date = data.date || today();
     validDate(date);
     unlocked(state, data.category, date);
@@ -216,7 +221,7 @@ export function createMockService(storage, clock = () => new Date()) {
       i.name.toLowerCase() === name.toLowerCase() && (data.category !== 'Cold Items' ||
         (i.expiryDate === expiry && i.brand.toLowerCase() === brand.toLowerCase()))),
     'An item with this name and batch already exists. Record Stock IN to add quantity.');
-    const initial = numeric(data.initialQuantity ?? 0, 'Initial quantity', true);
+    const initial = numeric(data.initialQuantity === '' ? 0 : data.initialQuantity ?? 0, 'Opening stock', true);
     const initialPrice = data.initialPrice === '' || data.initialPrice == null ? '' : numeric(data.initialPrice, 'Unit purchase price', true);
     const item = { id: nextId(state.items, itemPrefix(data.category)), name, category: data.category,
       department: data.category === 'Banquet' ? 'Banquet' : 'Kitchen', unit, minStock, brand, expiryDate: expiry,
@@ -238,7 +243,7 @@ export function createMockService(storage, clock = () => new Date()) {
         const item = activeItem(state, id);
         const name = String(data.name || '').trim();
         required(name.length >= 2 && name.length <= 100, 'Item name must contain 2–100 characters.');
-        const minStock = numeric(data.minStock, 'Minimum stock', true);
+        const minStock = stockAlert(data.minStock, item.category);
         const brand = item.category === 'Cold Items' ? String(data.brand || '').trim().slice(0, 80) : '';
         const expiryDate = item.category === 'Cold Items' ? (data.expiryDate || '') : '';
         required(!expiryDate || isDate(expiryDate), 'Choose a valid expiry date.');
@@ -257,7 +262,8 @@ export function createMockService(storage, clock = () => new Date()) {
         const item = activeItem(state, id);
         const balance = getBalance(state.transactions, id);
         required(balance.owned === 0 && balance.issued === 0 &&
-          KITCHEN_DEPARTMENTS.every(d => departmentBalance(state, d, id) === 0),
+          [...new Set(state.departmentTransactions.filter(t => t.itemId === id).map(t => t.department))]
+            .every(d => departmentBalance(state, d, id) === 0),
           'Resolve all remaining central and department stock and outstanding issues before deleting this item.');
         required(String(reason || '').trim().length >= 3, 'Enter a deletion reason of at least 3 characters.');
         Object.assign(item, { deletedAt: clock().toISOString(), deletedBy: admin.name, deletedById: admin.id,

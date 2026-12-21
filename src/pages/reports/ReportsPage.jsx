@@ -5,7 +5,7 @@ import DateInput from '../../components/forms/DateInput.jsx';
 import { Brand } from '../../components/layout/Brand.jsx';
 import { useInventory } from '../../context/InventoryContext.jsx';
 import { REPORTS, reportRows, reportColumns, reportCell } from '../../services/reports.js';
-import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES } from '../../services/departmentLedger.js';
+import { KITCHEN_CATEGORIES, kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../../services/departmentLedger.js';
 import { todayIST, isDate } from '../../utils/dates.js';
 import { exportCsv } from '../../utils/export.js';
 import { Badge, Button, Field, PageHeading, Pagination, ResponsiveDataTable, SearchBox, Select, usePaged } from '../../components/common/UI.jsx';
@@ -38,7 +38,7 @@ export default function ReportsPage() {
           <Field label="Date"><DateInput required max={todayIST()} value={date} onChange={v => { if (isDate(v)) setDate(v); }}/></Field>}
         {def.departmentReport && <>
           <Field label="Department"><Select value={department} onChange={e => setDepartment(e.target.value)}>
-            {['All departments',...KITCHEN_DEPARTMENTS].map(d => <option key={d}>{d}</option>)}</Select></Field>
+            {['All departments',...kitchenDepartmentFilterOptions(state)].map(d => <option key={d} value={d}>{kitchenDepartmentLabel(d)}</option>)}</Select></Field>
           <Field label="Category"><Select value={category} onChange={e => setCategory(e.target.value)}>
             {['All categories',...KITCHEN_CATEGORIES].map(c => <option key={c}>{c}</option>)}</Select></Field>
         </>}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Armchair, Snowflake, Wheat, Utensils, TriangleAlert, CalendarDays, UserRound, PackageMinus, ArrowUpRight } from 'lucide-react';
 import { useInventory } from '../../context/InventoryContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { getBalance, stockStatus } from '../../services/ledger.js';
+import { getBalance, isLowStock, stockStatus } from '../../services/ledger.js';
 import { departmentUsageRows, quantitiesByUnit } from '../../services/departmentLedger.js';
 import { todayIST, formatDate, quantityLabel } from '../../utils/dates.js';
 import { Badge, EmptyState } from '../../components/common/UI.jsx';
@@ -58,7 +58,7 @@ export default function Dashboard() {
   const usage = departmentUsageRows(state).filter(r => r.date === today);
   const used = quantitiesByUnit(usage,'usedQuantity');
   const wasted = quantitiesByUnit(usage,'wastedQuantity');
-  const alerts = items.filter(i => stockStatus(i.available,i.minStock) !== 'In stock')
+  const alerts = items.filter(i => isLowStock(i.available,i.minStock))
     .sort((a,b) => a.available - b.available || a.name.localeCompare(b.name));
   return <>
     <Welcome date={today} admin={admin}/>
@@ -69,12 +69,12 @@ export default function Dashboard() {
           icon={icon} to={to} caption="Active inventory items" tone={index === 1 ? 'sage' : index === 2 ? 'wood' : 'green'}/>)}
       <Metric label="Today's usage" value={<UnitMetric totals={used}/>} icon={Utensils} caption="By measurement unit" tone="sage"/>
       <Metric label="Today's wastage" value={<UnitMetric totals={wasted}/>} icon={TriangleAlert} caption="By measurement unit" tone="wood"/>
-      <Metric label="Low stock" value={alerts.length} icon={PackageMinus} href="#stock-alerts" caption="At or below minimum" tone="gold"/>
+      <Metric label="Low stock" value={alerts.length} icon={PackageMinus} href="#stock-alerts" caption="At or below alert level" tone="gold"/>
     </div>
     <DepartmentUsageCards state={state}/>
     <DepartmentUsageTable dashboard/>
     <section className="panel alerts-panel" id="stock-alerts">
-      <div className="panel-heading"><div><h2>Low-stock alerts</h2><p>Items at or below their minimum stock level</p></div>
+      <div className="panel-heading"><div><h2>Low-stock alerts</h2><p>Items at or below their configured alert level</p></div>
         <span className="alert-heading-icon"><TriangleAlert size={19}/></span></div>
       <div className="alert-list">
         {alerts.map(i => <Link key={i.id} to={i.category === 'Banquet' ? '/banquet/inventory' :

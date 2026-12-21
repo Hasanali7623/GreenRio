@@ -3,7 +3,7 @@ import admins from '../src/data/admins.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { createMockService, STORAGE_KEY } from '../src/services/mockService.js';
 import { createSeed } from '../src/services/seed.js';
-import { getBalance, validateTimeline, buildCountRows, countKey, stockStatus, expiryStatus } from '../src/services/ledger.js';
+import { getBalance, validateTimeline, buildCountRows, countKey, isLowStock, stockStatus, expiryStatus } from '../src/services/ledger.js';
 import { REPORTS, reportRows, reportColumns } from '../src/services/reports.js';
 import { quantitiesByUnit, departmentUsageRows } from '../src/services/departmentLedger.js';
 import { todayIST, addMonths, formatDate, timeIST } from '../src/utils/dates.js';
@@ -41,16 +41,47 @@ test('purchases, consumption and losses use one persistent ledger with actor aud
   const item = service.addItem({ name: 'Test Flour', category: 'Kirana Items', unit: 'Kilogram', minStock: 2,
     initialQuantity: 10, date: '2026-12-18' }, admin).result;
   service.movement({ itemId: item.id, type: 'IN', date: '2026-12-18', quantity: 2.5, supplier: 'Demo supplier' }, second);
-  service.recordDepartmentUsage({ itemId: item.id, department: 'South Indian', date: '2026-12-18',
+  service.recordDepartmentUsage({ itemId: item.id, department: 'Tandoor', date: '2026-12-18',
     usageTime: '12:00', usedQuantity: 3.25, wastedQuantity: 0.25, reason: 'Spillage', submissionId: 'stock-test' }, second);
   const state = createMockService(storage, () => fixed).read();
   assert.equal(getBalance(state.transactions,item.id).available, 9);
   assert.equal(state.logs.at(-1).adminId,'ADM-002');
   assert.equal(state.logs.at(-1).action,'Wastage recorded');
   assert.ok(storage.getItem(STORAGE_KEY));
-  assert.throws(() => service.recordDepartmentUsage({ itemId: item.id, department: 'South Indian', date: '2026-12-18', usageTime: '12:00', usedQuantity: 10, submissionId: 'too-much' },admin), /exceed/);
+  assert.throws(() => service.recordDepartmentUsage({ itemId: item.id, department: 'Tandoor', date: '2026-12-18', usageTime: '12:00', usedQuantity: 10, submissionId: 'too-much' },admin), /exceed/);
   assert.throws(() => service.movement({ itemId: item.id, type:'IN',date:'2026-12-18',quantity:-1 },admin), /greater than zero/);
   assert.throws(() => service.movement({ itemId: item.id, type:'IN',date:'2026-12-18',quantity:1 },{id:'other'}), /authorized/);
+});
+
+test('kitchen opening stock is recorded once and optional alerts can be set or cleared', () => {
+  for (const category of ['Cold Items', 'Kirana Items']) {
+    const { service, storage } = setup();
+    const data = { name: 'Test Kitchen Item', category, unit: 'Kilogram', initialQuantity: '4.5', minStock: '' };
+    const item = service.addItem(data, admin).result;
+    let state = createMockService(storage, () => fixed).read();
+    assert.equal(item.minStock, null);
+    assert.equal(getBalance(state.transactions, item.id).available, 4.5);
+    assert.equal(state.transactions.filter(t => t.itemId === item.id && t.type === 'IN').length, 1);
+    assert.throws(() => service.addItem(data, admin), /already exists/);
+    assert.equal(isLowStock(0, item.minStock), false);
+    assert.equal(stockStatus(1, item.minStock), 'In stock');
+    service.editItem(item.id, { ...item, minStock: '4.5' }, second);
+    state = service.read();
+    const updated = state.items.find(i => i.id === item.id);
+    assert.equal(isLowStock(4.5, updated.minStock), true);
+    assert.equal(stockStatus(4.5, updated.minStock), 'Low stock');
+    assert.equal(isLowStock(4.501, updated.minStock), false);
+    service.editItem(item.id, { ...updated, minStock: '' }, admin);
+    state = service.read();
+    assert.equal(state.items.find(i => i.id === item.id).minStock, null);
+    assert.equal(state.transactions.filter(t => t.itemId === item.id).length, 1);
+    assert.equal(getBalance(state.transactions, item.id).available, 4.5);
+    assert.throws(() => service.addItem({ ...data, name: 'Negative opening', initialQuantity: -1 }, admin), /zero or greater/);
+    assert.throws(() => service.addItem({ ...data, name: 'Negative alert', minStock: -1 }, admin), /zero or greater/);
+    const zero = service.addItem({ ...data, name: 'Zero opening', initialQuantity: 0, minStock: 0 }, admin).result;
+    assert.equal(service.read().transactions.filter(t => t.itemId === zero.id).length, 0);
+    assert.equal(isLowStock(0, zero.minStock), true);
+  }
 });
 
 test('banquet issues and returns preserve owned stock; issued losses reduce both balances', () => {

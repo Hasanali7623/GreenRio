@@ -57,6 +57,8 @@ export const roundConverted = n => Math.round((Number(n) + Number.EPSILON) * 100
 export const number = n => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 6 }).format(n ?? 0);
 export const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n || 0);
 export const UNITS = ['Kilogram', 'Gram', 'Litre', 'Millilitre', 'Packet', 'Piece', 'Bottle', 'Box'];
+export const UNIT_LABELS = { Kilogram: 'Kg', Gram: 'g', Litre: 'Litre', Millilitre: 'ml',
+  Packet: 'Packet', Piece: 'Piece', Bottle: 'Bottle', Box: 'Box' };
 export const UNIT_SHORT = { Kilogram: 'kg', Gram: 'g', Litre: 'L', Millilitre: 'mL', Packet: 'pkt', Piece: 'pcs', Bottle: 'btl', Box: 'box' };
 export function quantityLabel(value, unit) { return `${number(value)} ${UNIT_SHORT[unit] || unit || ''}`.trim(); }
 export function compatibleQuantity(value, unit) {

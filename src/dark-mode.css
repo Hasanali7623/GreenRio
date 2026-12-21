@@ -205,6 +205,7 @@
 [data-theme="dark"] .simple-department-card.usage-accent-1 { --accent: #d4ad63; --tint: #453b22; }
 [data-theme="dark"] .simple-department-card.usage-accent-2 { --accent: #c99a7a; --tint: #43352b; }
 [data-theme="dark"] .simple-department-card.usage-accent-3 { --accent: #8bbca9; --tint: #29433a; }
+[data-theme="dark"] .simple-department-card.usage-accent-4 { --accent: #b5cc84; --tint: #374329; }
 [data-theme="dark"] .simple-department-card .usage-card-icon { color: var(--accent); background: var(--tint); }
 [data-theme="dark"] .metric-arrow { color: var(--muted); }
 [data-theme="dark"] .badge-green { color: #a9e4b7; background: #23452e; }

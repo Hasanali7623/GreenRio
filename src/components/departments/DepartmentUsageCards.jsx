@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChefHat, Utensils, Coffee, CookingPot } from 'lucide-react';
+import { ArrowRight, Utensils, Coffee, CookingPot, Flame, Wheat } from 'lucide-react';
 import { KITCHEN_DEPARTMENTS, departmentUsageRows, usageEntryTimeLabel } from '../../services/departmentLedger.js';
 import { todayIST, quantityLabel, round } from '../../utils/dates.js';
 
-const icons = [ChefHat, Utensils, Coffee, CookingPot];
+const icons = [Utensils, Coffee, CookingPot, Flame, Wheat];
 export default function DepartmentUsageCards({ state }) {
   const entries = departmentUsageRows(state).filter(r => r.date === todayIST());
   return <>
@@ -21,12 +21,11 @@ export default function DepartmentUsageCards({ state }) {
       return <article className={'panel simple-department-card usage-accent-' + index} key={department}>
         <div className="usage-card-heading"><span className="usage-card-icon"><Icon size={20}/></span><h3>{department}</h3></div>
         <p className="usage-muted">{[...items.values()].filter(i => i.usedQuantity > 0).length} items used today</p>
-        {[...items.values()].slice(0,3).map(i => <div className="usage-item" key={i.itemId}>
+        <div className="usage-card-items">{[...items.values()].map(i => <div className="usage-item" key={i.itemId}>
           <strong>{i.name}</strong><span>Used {quantityLabel(i.usedQuantity,i.unit)}</span>
-          {i.wastedQuantity > 0 && <span>Wasted {quantityLabel(i.wastedQuantity,i.unit)}</span>}
-        </div>)}
+          <span>Wasted {quantityLabel(i.wastedQuantity,i.unit)}</span>
+        </div>)}</div>
         {!rows.length && <p className="usage-muted">No usage today.</p>}
-        {items.size > 3 && <p className="usage-muted">+ {items.size - 3} more items</p>}
         <div className="usage-card-metadata">
           <div className="usage-card-meta"><span>Last usage</span><strong>{rows.length ? usageEntryTimeLabel(rows[0]) : '—'}</strong></div>
           <div className="usage-card-meta"><span>Recorded by</span><strong>{rows[0]?.adminName || '—'}</strong></div>

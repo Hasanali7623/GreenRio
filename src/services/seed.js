@@ -102,7 +102,7 @@ export function createSeed(now = new Date()) {
         'K-006': 2, 'C-001': 12, 'C-002': 6, 'C-003': 2, 'C-004': 1, 'C-005': 1, 'C-006': 2 }[entry.id] || 0;
       tx(item, 'OPENING', round(entry.target + total + buffer + (index === 16 ? 1 : 0) - incoming), date);
       daily.forEach(v => {
-        const department = KITCHEN_DEPARTMENTS[(index + Number(v.date.slice(-2))) % 4];
+        const department = KITCHEN_DEPARTMENTS[(index + Number(v.date.slice(-2))) % KITCHEN_DEPARTMENTS.length];
         kitchenUsage(item, department, 'USED', v.q, v.date);
       });
       if (incoming) tx(item, 'IN', incoming, today, { supplier: 'Fresh Supply Co.' });
@@ -140,10 +140,10 @@ export function createSeed(now = new Date()) {
   tx(find('B-001'), 'RETURN', 6, today, { event: 'Evening reception' });
   kitchenUsage(find('C-005'), 'Chinese', 'WASTAGE', 0.5, today, 'Spillage');
   kitchenUsage(find('C-001'), 'Pantry', 'USED', 4, today);
-  kitchenUsage(find('K-001'), 'South Indian', 'USED', 3, today);
-  kitchenUsage(find('K-001'), 'South Indian', 'WASTAGE', 0.25, today, 'Overproduction');
+  kitchenUsage(find('K-001'), 'Tandoor', 'USED', 3, today);
+  kitchenUsage(find('K-001'), 'Tandoor', 'WASTAGE', 0.25, today, 'Overproduction');
   kitchenUsage(find('K-003'), 'Chinese', 'USED', 1, today);
-  kitchenUsage(find('K-004'), 'Pantry', 'USED', 0.5, today);
+  kitchenUsage(find('K-004'), 'Chapati', 'USED', 0.5, today);
   tx(find('K-003'), 'IN', 5, today, { supplier: 'Fresh Supply Co.', invoice: 'FS-1043' });
   // Usage time describes the actual use, independently of the record timestamp.
   const [hour, minute] = timeValueIST(now).split(':').map(Number);

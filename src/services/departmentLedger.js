@@ -1,7 +1,25 @@
 import { round, roundConverted, compatibleQuantity, isTime, timeValueIST, timeIST, timestampDate, usageTimeLabel } from '../utils/dates.js';
 import { orderedTransactions } from './ledger.js';
 
-export const KITCHEN_DEPARTMENTS = ['South Indian', 'Punjabi', 'Pantry', 'Chinese'];
+// Active departments are used for new entries. Retired names remain available
+// for historical records and reconciliation of older installations.
+export const KITCHEN_DEPARTMENTS = ['Punjabi', 'Pantry', 'Chinese', 'Tandoor', 'Chapati'];
+export const RETIRED_KITCHEN_DEPARTMENTS = ['South Indian'];
+export const isKnownKitchenDepartment = name =>
+  KITCHEN_DEPARTMENTS.includes(name) || RETIRED_KITCHEN_DEPARTMENTS.includes(name);
+export function kitchenDepartmentFilterOptions(state) {
+  const recorded = new Set([
+    ...(state.departmentUsageRecords || []).map(r => r.department),
+    ...(state.departmentTransactions || []).map(r => r.department),
+    ...(state.departmentCounts || []).map(r => r.department),
+    ...Object.values(state.departmentDrafts || {}).map(r => r.department),
+    ...(state.transactions || []).map(r => r.kitchenDepartment),
+    ...(state.logs || []).map(r => r.kitchenDepartment)
+  ]);
+  return [...KITCHEN_DEPARTMENTS, ...RETIRED_KITCHEN_DEPARTMENTS.filter(d => recorded.has(d))];
+}
+export const kitchenDepartmentLabel = name =>
+  RETIRED_KITCHEN_DEPARTMENTS.includes(name) ? name + ' (archived)' : name;
 export const KITCHEN_CATEGORIES = ['Cold Items', 'Kirana Items'];
 export const WASTAGE_REASONS = ['Overproduction', 'Expired item', 'Spoiled item', 'Cooking mistake', 'Spillage', 'Other'];
 export const activeDepartmentTransactions = state => (state.departmentTransactions || []).filter(t => !t.voidedAt);

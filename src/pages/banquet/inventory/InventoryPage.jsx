@@ -36,7 +36,8 @@ function ItemDetails({ item, balance, state, onClose, onAction }) {
       <div className="detail-grid">
         <div><span>Available</span><strong>{quantityLabel(balance.available, item.unit)}</strong></div>
         {item.category === 'Banquet' && <div><span>Issued</span><strong>{quantityLabel(balance.issued, item.unit)}</strong></div>}
-        <div><span>Minimum stock</span><strong>{quantityLabel(item.minStock, item.unit)}</strong></div>
+        <div><span>{item.category === 'Banquet' ? 'Minimum stock' : 'Low stock alert'}</span>
+          <strong>{item.minStock == null || item.minStock === '' ? 'Not set' : quantityLabel(item.minStock, item.unit)}</strong></div>
       </div>
       <div className="quick-actions">
         <Button variant="secondary" onClick={() => onAction('purchase')}><ArrowDownToLine size={16}/> Purchase</Button>
@@ -81,7 +82,8 @@ export default function InventoryPage({ category = 'Banquet' }) {
       { key: 'lastPurchase', label: category === 'Cold Items' ? 'Purchase date' : 'Last purchase', render: i => formatDate(i.lastPurchase) },
       ...(category === 'Cold Items' ? [{ key: 'expiryDate', label: 'Expiry', render: i => formatDate(i.expiryDate) }] : [])
     ]),
-    { key: 'minStock', label: 'Minimum', render: i => number(i.minStock) },
+    { key: 'minStock', label: category === 'Banquet' ? 'Minimum' : 'Low stock alert',
+      render: i => i.minStock == null || i.minStock === '' ? '—' : number(i.minStock) },
     { key: 'status', label: 'Status', render: i => <Badge>{i.status}</Badge> },
     { key: 'createdBy', label: 'Added by' }, { key: 'updatedBy', label: 'Last updated by' },
     { key: 'actions', label: 'Actions', render: i => <div className="row-actions">
@@ -108,7 +110,8 @@ export default function InventoryPage({ category = 'Banquet' }) {
         <div className="mobile-card-heading"><div><strong>{i.name}</strong><small>{i.id}{i.brand ? ' · ' + i.brand : ''}</small></div><Badge>{i.status}</Badge></div>
         {i.expiryStatus && <Badge>{i.expiryStatus}</Badge>}
         <div className="mobile-stock-values">
-          {[['Available',quantityLabel(i.available,i.unit)],['Minimum',quantityLabel(i.minStock,i.unit)],
+          {[['Available',quantityLabel(i.available,i.unit)],
+            [category === 'Banquet' ? 'Minimum' : 'Low stock alert', i.minStock == null || i.minStock === '' ? 'Not set' : quantityLabel(i.minStock,i.unit)],
             ...(category === 'Banquet' ? [['Total',number(i.owned)],['Issued',number(i.issued)]] :
               [['Last purchase',formatDate(i.lastPurchase)]]),
             ...(category === 'Cold Items' ? [['Expiry',formatDate(i.expiryDate)]] : [])].map(([label,value]) =>
