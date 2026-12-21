@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
-import { kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../../services/departmentLedger.js';
+import { KITCHEN_DEPARTMENTS, displayKitchenHistory } from '../../services/departmentLedger.js';
 import DateInput from '../../components/forms/DateInput.jsx';
 import { useInventory } from '../../context/InventoryContext.jsx';
 import { timestampDate, formatDate, timeIST } from '../../utils/dates.js';
@@ -44,7 +44,8 @@ export function ActivityDetails({ log, onClose }) {
 }
 export default function ActivityLogs() {
   const { state } = useInventory();
-  const actions = [...new Set(state.logs.map(l => l.action).filter(Boolean))].sort();
+  const logs = useMemo(() => state.logs.map(displayKitchenHistory), [state.logs]);
+  const actions = [...new Set(logs.map(l => l.action).filter(Boolean))].sort();
   const [search,setSearch] = useState('');
   const [department,setDepartment] = useState('All departments');
   const [kitchenDepartment,setKitchenDepartment] = useState('All kitchen departments');
@@ -53,13 +54,13 @@ export default function ActivityLogs() {
   const [from,setFrom] = useState('');
   const [to,setTo] = useState('');
   const [selected,setSelected] = useState(null);
-  const rows = useMemo(() => [...state.logs].sort((a,b) => Date.parse(b.at) - Date.parse(a.at) || b.order - a.order).filter(l => {
+  const rows = useMemo(() => [...logs].sort((a,b) => Date.parse(b.at) - Date.parse(a.at) || b.order - a.order).filter(l => {
     const date = timestampDate(l.at);
     return (!from || date >= from) && (!to || date <= to) && (department === 'All departments' || l.department === department) &&
       (kitchenDepartment === 'All kitchen departments' || l.kitchenDepartment === kitchenDepartment) &&
       (category === 'All categories' || l.category === category) && (action === 'All actions' || l.action === action) &&
       [l.itemName,l.adminName,l.id].join(' ').toLowerCase().includes(search.toLowerCase());
-  }), [state,search,department,kitchenDepartment,category,action,from,to]);
+  }), [logs,search,department,kitchenDepartment,category,action,from,to]);
   const paged = usePaged(rows, 12);
   function download() {
     exportCsv('admin-activity', ['Activity ID','Date','Time','Admin ID','Admin name','Department','Kitchen department','Category','Item','Action','Previous value','Updated value','Remarks'],
@@ -84,7 +85,7 @@ export default function ActivityLogs() {
         <Select aria-label="Department" value={department} onChange={e => setDepartment(e.target.value)}>
           {['All departments','Banquet','Kitchen'].map(d => <option key={d}>{d}</option>)}</Select>
         <Select aria-label="Kitchen department" value={kitchenDepartment} onChange={e => setKitchenDepartment(e.target.value)}>
-          {['All kitchen departments',...kitchenDepartmentFilterOptions(state)].map(d => <option key={d} value={d}>{kitchenDepartmentLabel(d)}</option>)}</Select>
+          {['All kitchen departments',...KITCHEN_DEPARTMENTS].map(d => <option key={d} value={d}>{d}</option>)}</Select>
         <Select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
           {['All categories','Banquet','Cold Items','Kirana Items'].map(c => <option key={c}>{c}</option>)}</Select>
         <Select aria-label="Action" value={action} onChange={e => setAction(e.target.value)}>

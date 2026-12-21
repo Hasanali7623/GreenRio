@@ -4,8 +4,8 @@ import { createMockService, STORAGE_KEY } from '../src/services/mockService.js';
 import { createSeed } from '../src/services/seed.js';
 import { getBalance, validateTimeline, buildCountRows, stockAdjustments } from '../src/services/ledger.js';
 import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, departmentBalance, departmentCountRows,
-  validateDepartmentTimeline, departmentUsageRows, usageEntryTimeLabel, centralUnitCost, quantitiesByUnit,
-  kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../src/services/departmentLedger.js';
+  validateDepartmentTimeline, departmentUsageRows, centralUnitCost, quantitiesByUnit,
+  isKitchenDepartment, displayKitchenHistory } from '../src/services/departmentLedger.js';
 
 const first = { id: 'ADM-001' }, second = { id: 'ADM-002' };
 const fixed = new Date('2026-12-18T09:00:00Z'), date = '2026-12-18';
@@ -25,16 +25,16 @@ function legacyFixture() {
   ];
   const movements = [
     ['ISSUE',6],['USED',2],['WASTAGE',0.5],['RETURN',1]
-  ].map(([type,quantity],i) => ({ id: 'DPT-0000' + (i+1), itemId: item.id, department: 'South Indian',
+  ].map(([type,quantity],i) => ({ id: 'DPT-0000' + (i+1), itemId: item.id, department: 'Legacy kitchen',
     type, quantity, date: day, order: i+1, adminId: first.id, adminName: 'Aarav Mehta',
     ...(type === 'USED' || type === 'WASTAGE' ? { usageId: 'USE-00001' } : {}) }));
   const state = { version: 1, items: [item], transactions: central, logs: [], counts: [], drafts: {}, settings: {},
     departmentTransactions: movements, departmentCounts: [], departmentDrafts: {},
-    departmentUsageRecords: [{ id: 'USE-00001', itemId: item.id, department: 'South Indian', date: day,
+    departmentUsageRecords: [{ id: 'USE-00001', itemId: item.id, department: 'Legacy kitchen', date: day,
       usedQuantity: 2, wastedQuantity: 0.5, reason: 'Spillage', adminId: first.id, adminName: 'Aarav Mehta',
       eventIds: ['DPT-00002','DPT-00003'] }] };
-  state.departmentCounts.push({ key: 'department:South Indian:' + day, department: 'South Indian', date: day,
-    rows: departmentCountRows(state,'South Indian',day), status: 'Finalized', finalizedBy: 'Aarav Mehta' });
+  state.departmentCounts.push({ key: 'department:Legacy kitchen:' + day, department: 'Legacy kitchen', date: day,
+    rows: departmentCountRows(state,'Legacy kitchen',day), status: 'Finalized', finalizedBy: 'Aarav Mehta' });
   return state;
 }
 
@@ -45,7 +45,7 @@ test('new demo has only central kitchen inventory and valid stock timelines', ()
   assert.equal(state.departmentTransactions.length,0);
   assert.equal(state.departmentCounts.length,0);
   assert.deepEqual([...new Set(state.departmentUsageRecords.map(r => r.department))].sort(),[...KITCHEN_DEPARTMENTS].sort());
-  assert.deepEqual(kitchenDepartmentFilterOptions(state),KITCHEN_DEPARTMENTS);
+  assert.ok(KITCHEN_DEPARTMENTS.every(isKitchenDepartment));
   for (const item of state.items) validateTimeline(state.transactions,item.id);
   assert.ok(state.departmentUsageRecords.every(r => r.source === 'central'));
 });
@@ -55,35 +55,35 @@ test('legacy stock is reconciled once without changing earlier transactions or c
   const legacy = legacyFixture();
   storage.setItem(STORAGE_KEY,JSON.stringify(legacy));
   assert.equal(getBalance(legacy.transactions,'K-00001').available,5);
-  assert.equal(departmentBalance(legacy,'South Indian','K-00001'),2.5);
+  assert.equal(departmentBalance(legacy,'Legacy kitchen','K-00001'),2.5);
   service.consolidateKitchen(second);
   const state = service.read();
   assert.equal(getBalance(state.transactions,'K-00001').available,7.5);
-  assert.equal(departmentBalance(state,'South Indian','K-00001'),0);
+  assert.equal(departmentBalance(state,'Legacy kitchen','K-00001'),0);
   assert.deepEqual(state.transactions.slice(0,3),legacy.transactions);
   assert.deepEqual(state.departmentTransactions.slice(0,4),legacy.departmentTransactions);
   assert.deepEqual(state.departmentCounts,legacy.departmentCounts);
   assert.deepEqual(state.departmentUsageRecords,legacy.departmentUsageRecords);
   assert.equal(state.logs.at(-1).adminId,second.id);
-  assert.equal(state.logs.at(-1).kitchenDepartment,'South Indian');
+  assert.equal(state.logs.at(-1).kitchenDepartment,'Legacy kitchen');
   const row = buildCountRows(state,'daily',date,'Kirana Items')[0];
   assert.deepEqual([row.opening,row.reconciled,row.expected,stockAdjustments(row)],[5,2.5,7.5,2.5]);
   const saved = storage.getItem(STORAGE_KEY);
   service.consolidateKitchen(first);
   assert.equal(storage.getItem(STORAGE_KEY),saved);
   assert.throws(() => service.deleteDepartmentUsage('USE-00001','Wrong entry',first),/read-only/);
-  assert.throws(() => service.recordDepartmentUsage({ itemId: 'K-00001', department: 'South Indian',
+  assert.throws(() => service.recordDepartmentUsage({ itemId: 'K-00001', department: 'Legacy kitchen',
     date: '2026-12-17', usageTime: '12:00', usedQuantity: 1, submissionId: 'old' },first),/valid kitchen department/);
-  assert.equal(departmentUsageRows(state).length,1);
-  assert.deepEqual(kitchenDepartmentFilterOptions(state),[...KITCHEN_DEPARTMENTS,'South Indian']);
-  assert.equal(kitchenDepartmentLabel('South Indian'),'South Indian (archived)');
-  assert.equal(usageEntryTimeLabel(departmentUsageRows(state)[0]),'Time not recorded');
+  assert.equal(departmentUsageRows(state).length,0);
+  assert.equal(isKitchenDepartment('Legacy kitchen'),false);
+  assert.equal(departmentUsageRows(state).length,0);
+  assert.equal(displayKitchenHistory(state.logs.at(-1)).kitchenDepartment,'');
   service.recordDepartmentUsage({ itemId: 'K-00001', department: 'Pantry', date, usageTime: '12:00',
     usedQuantity: 2, wastedQuantity: 0.5, reason: 'Spillage', submissionId: 'new' },first);
   assert.equal(getBalance(service.read().transactions,'K-00001').available,5);
 });
 
-test('archived central usage stays read-only and is never reassigned', () => {
+test('unconfigured central usage stays read-only and is never reassigned', () => {
   const { service, storage } = setup();
   const item = service.addItem({ name: 'Archived usage rice', category: 'Kirana Items', unit: 'Kilogram',
     minStock: 0, initialQuantity: 10 },first).result;
@@ -91,15 +91,67 @@ test('archived central usage stays read-only and is never reassigned', () => {
     usedQuantity: 2, submissionId: 'archive-fixture' };
   const record = service.recordDepartmentUsage(data,first).result;
   const fixture = service.read();
-  fixture.departmentUsageRecords.find(r => r.id === record.id).department = 'South Indian';
-  fixture.transactions.filter(t => t.usageId === record.id).forEach(t => { t.kitchenDepartment = 'South Indian'; });
+  fixture.departmentUsageRecords.find(r => r.id === record.id).department = 'Legacy kitchen';
+  fixture.transactions.filter(t => t.usageId === record.id).forEach(t => { t.kitchenDepartment = 'Legacy kitchen'; });
   storage.setItem(STORAGE_KEY,JSON.stringify(fixture));
   const original = storage.getItem(STORAGE_KEY);
-  assert.throws(() => service.recordDepartmentUsage({ ...data, department: 'South Indian', submissionId: 'new' },first),/valid kitchen department/);
+  assert.throws(() => service.recordDepartmentUsage({ ...data, department: 'Legacy kitchen', submissionId: 'new' },first),/valid kitchen department/);
   assert.throws(() => service.updateDepartmentUsage(record.id,{ ...data, submissionId: 'correction' },'Correction',first),/read-only/);
   assert.throws(() => service.deleteDepartmentUsage(record.id,'Correction',first),/read-only/);
   assert.equal(storage.getItem(STORAGE_KEY),original);
-  assert.equal(departmentUsageRows(service.read()).find(r => r.id === record.id).department,'South Indian');
+  assert.equal(departmentUsageRows(service.read()).some(r => r.id === record.id),false);
+  assert.equal(service.read().departmentUsageRecords.find(r => r.id === record.id).department,'Legacy kitchen');
+});
+
+test('stored department migration hides unconfigured usage without changing stock or audit history', () => {
+  const { service, storage } = setup();
+  const fixture = createSeed(fixed);
+  const sample = fixture.departmentUsageRecords.at(-1);
+  const real = fixture.departmentUsageRecords.at(-2);
+  for (const record of [sample, real]) {
+    record.department = 'Legacy kitchen';
+    fixture.transactions.filter(t => record.eventIds.includes(t.id)).forEach(t => { t.kitchenDepartment = 'Legacy kitchen'; });
+  }
+  real.submissionId = 'manual-entry';
+  fixture.kitchenDepartments = [...KITCHEN_DEPARTMENTS, 'Legacy kitchen'];
+  fixture.settings.kitchenDepartments = ['Legacy kitchen'];
+  fixture.logs.push({ id: 'ACT-99999', department: 'Kitchen', kitchenDepartment: 'Legacy kitchen',
+    action: 'Consumption recorded', previous: '5', updated: '4', remarks: 'Legacy kitchen usage', at: fixed.toISOString() });
+  fixture.departmentCounts.push({ key: 'old-count', department: 'Legacy kitchen', date, rows: [] });
+  fixture.departmentDrafts.old = { key: 'old-draft', department: 'Legacy kitchen', date };
+  const original = structuredClone(fixture);
+  storage.setItem(STORAGE_KEY, JSON.stringify(fixture));
+  const migrated = service.read();
+  assert.deepEqual(migrated.kitchenDepartments, KITCHEN_DEPARTMENTS);
+  assert.deepEqual(migrated.settings.kitchenDepartments, KITCHEN_DEPARTMENTS);
+  assert.deepEqual(migrated.retainedKitchenUsageRecords, [sample]);
+  assert.ok(!migrated.departmentUsageRecords.some(r => r.id === sample.id));
+  assert.deepEqual(migrated.departmentUsageRecords.find(r => r.id === real.id), real);
+  for (const key of ['transactions','logs','counts','departmentTransactions','departmentCounts','departmentDrafts'])
+    assert.deepEqual(migrated[key], original[key]);
+  for (const item of original.items)
+    assert.deepEqual(getBalance(migrated.transactions,item.id),getBalance(original.transactions,item.id));
+  assert.ok(departmentUsageRows(migrated).every(r => isKitchenDepartment(r.department)));
+  const displayed = displayKitchenHistory(migrated.logs.at(-1));
+  assert.equal(displayed.kitchenDepartment, '');
+  assert.equal(displayed.previous, '5');
+  assert.ok(!JSON.stringify(displayed).includes('Legacy kitchen'));
+  const saved = storage.getItem(STORAGE_KEY);
+  service.read();
+  assert.equal(storage.getItem(STORAGE_KEY), saved);
+  const next = service.recordDepartmentUsage({ itemId: 'K-001', department: 'Pantry', date,
+    usageTime: '12:00', usedQuantity: 1, submissionId: 'after-migration' }, first).result;
+  assert.notEqual(next.id, sample.id);
+});
+
+test('unreadable saved history is never replaced with sample data', () => {
+  const { service, storage } = setup();
+  for (const raw of ['{broken', JSON.stringify({ version: 1, items: [], transactions: [], logs: [], counts: [],
+    drafts: {}, settings: {}, departmentTransactions: { unexpected: true } })]) {
+    storage.setItem(STORAGE_KEY, raw);
+    assert.throws(() => service.read(), /left untouched/);
+    assert.equal(storage.getItem(STORAGE_KEY), raw);
+  }
 });
 
 test('invalid legacy balances fail atomically and leave the original data intact', () => {

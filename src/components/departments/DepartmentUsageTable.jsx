@@ -2,8 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Eye, Pencil, Trash2 } from 'lucide-react';
 import { useInventory } from '../../context/InventoryContext.jsx';
-import { departmentUsageRows, usageEntryTimeLabel, KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES,
-  kitchenDepartmentFilterOptions, kitchenDepartmentLabel } from '../../services/departmentLedger.js';
+import { departmentUsageRows, usageEntryTimeLabel, KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES } from '../../services/departmentLedger.js';
 import { todayIST, formatDate, timeIST, usageTimeLabel, quantityLabel } from '../../utils/dates.js';
 import { exportCsv } from '../../utils/export.js';
 import { Badge, Button, ErrorMessage, Field, IconButton, Modal, Pagination, ResponsiveDataTable, SearchBox, Select, usePaged } from '../common/UI.jsx';
@@ -36,7 +35,7 @@ function DeleteUsage({ row, onClose }) {
 }
 export default function DepartmentUsageTable({ dashboard = false, initialDepartment = '' }) {
   const { state } = useInventory();
-  const [department,setDepartment] = useState(kitchenDepartmentFilterOptions(state).includes(initialDepartment) ? initialDepartment : 'All departments');
+  const [department,setDepartment] = useState(KITCHEN_DEPARTMENTS.includes(initialDepartment) ? initialDepartment : 'All departments');
   const [category,setCategory] = useState('All categories');
   const [date,setDate] = useState(dashboard ? todayIST() : '');
   const [to,setTo] = useState('');
@@ -74,7 +73,7 @@ export default function DepartmentUsageTable({ dashboard = false, initialDepartm
     {!dashboard && <div className="table-toolbar">
       {!dashboard && <SearchBox value={search} onChange={setSearch} placeholder="Search items or admins..."/>}
       <Select aria-label="Filter department" value={department} onChange={e => setDepartment(e.target.value)}>
-        {['All departments',...kitchenDepartmentFilterOptions(state)].map(d => <option key={d} value={d}>{kitchenDepartmentLabel(d)}</option>)}</Select>
+        {['All departments',...KITCHEN_DEPARTMENTS].map(d => <option key={d} value={d}>{d}</option>)}</Select>
       <Select aria-label="Filter category" value={category} onChange={e => setCategory(e.target.value)}>
         {['All categories',...KITCHEN_CATEGORIES].map(c => <option key={c}>{c}</option>)}</Select>
       <DateInput className="date-filter" aria-label={dashboard ? 'Usage date' : 'From date'} max={todayIST()} value={date} onChange={setDate}/>

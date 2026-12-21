@@ -1,25 +1,23 @@
 import { round, roundConverted, compatibleQuantity, isTime, timeValueIST, timeIST, timestampDate, usageTimeLabel } from '../utils/dates.js';
 import { orderedTransactions } from './ledger.js';
 
-// Active departments are used for new entries. Retired names remain available
-// for historical records and reconciliation of older installations.
 export const KITCHEN_DEPARTMENTS = ['Punjabi', 'Pantry', 'Chinese', 'Tandoor', 'Chapati'];
-export const RETIRED_KITCHEN_DEPARTMENTS = ['South Indian'];
-export const isKnownKitchenDepartment = name =>
-  KITCHEN_DEPARTMENTS.includes(name) || RETIRED_KITCHEN_DEPARTMENTS.includes(name);
-export function kitchenDepartmentFilterOptions(state) {
-  const recorded = new Set([
-    ...(state.departmentUsageRecords || []).map(r => r.department),
-    ...(state.departmentTransactions || []).map(r => r.department),
-    ...(state.departmentCounts || []).map(r => r.department),
-    ...Object.values(state.departmentDrafts || {}).map(r => r.department),
-    ...(state.transactions || []).map(r => r.kitchenDepartment),
-    ...(state.logs || []).map(r => r.kitchenDepartment)
-  ]);
-  return [...KITCHEN_DEPARTMENTS, ...RETIRED_KITCHEN_DEPARTMENTS.filter(d => recorded.has(d))];
+export const isKitchenDepartment = name => KITCHEN_DEPARTMENTS.includes(name);
+
+// Keep original ledger and audit records intact. Historical departments outside
+// the current configuration are omitted from the application display.
+export function displayKitchenHistory(record) {
+  const hidden = [record.kitchenDepartment, record.department].filter(name =>
+    typeof name === 'string' && name.trim() && !['Kitchen', 'Banquet', ...KITCHEN_DEPARTMENTS].includes(name));
+  if (!hidden.length) return record;
+  const escaped = [...new Set(hidden)].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(escaped.join('|'), 'gi');
+  const display = Object.fromEntries(Object.entries(record).map(([key, value]) =>
+    [key, typeof value === 'string' ? value.replace(pattern, '—') : value]));
+  if (hidden.includes(record.kitchenDepartment)) display.kitchenDepartment = '';
+  if (hidden.includes(record.department)) display.department = '';
+  return display;
 }
-export const kitchenDepartmentLabel = name =>
-  RETIRED_KITCHEN_DEPARTMENTS.includes(name) ? name + ' (archived)' : name;
 export const KITCHEN_CATEGORIES = ['Cold Items', 'Kirana Items'];
 export const WASTAGE_REASONS = ['Overproduction', 'Expired item', 'Spoiled item', 'Cooking mistake', 'Spillage', 'Other'];
 export const activeDepartmentTransactions = state => (state.departmentTransactions || []).filter(t => !t.voidedAt);
@@ -134,7 +132,7 @@ export function departmentUsageRows(state) {
       usedQuantity: t.type === 'USED' ? t.quantity : 0, wastedQuantity: t.type === 'WASTAGE' ? t.quantity : 0,
       reason: t.reason || '', remarks: t.remarks || '', createdAt: t.at, adminId: t.adminId, adminName: t.adminName,
       order: t.order, legacy: true }));
-  return [...records, ...legacy].filter(r => items[r.itemId]).map(r => ({ ...r, item: items[r.itemId],
+  return [...records, ...legacy].filter(r => isKitchenDepartment(r.department) && items[r.itemId]).map(r => ({ ...r, item: items[r.itemId],
     category: items[r.itemId].category, name: items[r.itemId].name, unit: items[r.itemId].unit,
     status: (r.source === 'central'
       ? state.counts.some(c => c.kind === 'daily' && c.category === items[r.itemId].category && (c.cutoff || c.period) >= r.date)

@@ -34,7 +34,7 @@ Authentication and persistence are simulated in the browser. The demo credential
 
 - **Dashboard** shows inventory summaries, today's department usage, recent entries and low-stock alerts. Select a department's details to review its usage.
 - **Banquet Management** contains inventory, monthly counts and history. Record purchases or damage and loss from the inventory page. Open an item to issue or return reusable stock and review its history.
-- **Kitchen Management** contains Cold Items, Kirana Items, Daily Usage, Daily Count and History. Record usage and wastage directly against central stock for Punjabi, Pantry, Chinese, Tandoor or Chapati. Existing South Indian records remain available as archived history.
+- **Kitchen Management** contains Cold Items, Kirana Items, Daily Usage, Daily Count and History. Record usage and wastage directly against central stock for Punjabi, Pantry, Chinese, Tandoor or Chapati.
 - **Reports** offers daily kitchen stock, department daily usage, department wastage and monthly banquet stock. Select a date or month and export the filtered results as CSV.
 - **Activity Logs** preserves the admin, time, action and quantity changes. Open a record for the full details.
 
@@ -44,7 +44,7 @@ Inventory deletion archives the item and preserves its history. Resolve remainin
 
 ## Demo data
 
-Sample data is seeded on first use and saved in this browser's localStorage. Existing version-one inventory, transactions, counts and activity logs are retained. When an existing department ledger is first opened, outstanding balances are reconciled to central stock with paired, audited adjustments. Earlier transfers, usage and counts remain available as history. Earlier usage and department counts are read-only.
+Sample data is seeded on first use and saved in this browser's localStorage. Existing version-one inventory, transactions, counts and activity logs are retained. When an existing department ledger is first opened, outstanding balances are reconciled to central stock with paired, audited adjustments. Earlier transfers, usage and counts remain stored for audit integrity. Only the five configured departments appear in active usage views.
 
 To reset the demo, clear this site's browser storage. This also removes the browser's saved changes.
 

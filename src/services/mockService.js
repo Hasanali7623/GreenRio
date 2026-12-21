@@ -2,8 +2,9 @@ import admins from '../data/admins.json' with { type: 'json' };
 import { createSeed } from './seed.js';
 import { todayIST, timeValueIST, isTime, isDate, round, UNITS } from '../utils/dates.js';
 import { getBalance, validateTimeline, LOSS_TYPES, buildCountRows, countKey, countRange } from './ledger.js';
-import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, WASTAGE_REASONS, isKnownKitchenDepartment, departmentBalance,
+import { KITCHEN_DEPARTMENTS, KITCHEN_CATEGORIES, WASTAGE_REASONS, departmentBalance,
   validateDepartmentTimeline, centralUnitCost, departmentUnitCost, estimatedCost } from './departmentLedger.js';
+import { migrateKitchenDepartments } from './departmentMigration.js';
 
 export const STORAGE_KEY = 'halitech.stock.demo.v1';
 const categories = ['Banquet', 'Cold Items', 'Kirana Items'];
@@ -38,23 +39,28 @@ export function createMockService(storage, clock = () => new Date()) {
   const today = () => todayIST(clock());
   function read() {
     const raw = storage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.version === 1 && ['items','transactions','logs','counts'].every(key => Array.isArray(parsed[key])) && parsed.drafts && parsed.settings) {
-          // Preserve existing inventory, counts and audit history when adding department support.
-          if (!Array.isArray(parsed.departmentTransactions) || !Array.isArray(parsed.departmentCounts) ||
-            !parsed.departmentDrafts || !Array.isArray(parsed.departmentUsageRecords)) {
-            if (!Array.isArray(parsed.departmentTransactions)) parsed.departmentTransactions = [];
-            if (!Array.isArray(parsed.departmentCounts)) parsed.departmentCounts = [];
-            if (!parsed.departmentDrafts || typeof parsed.departmentDrafts !== 'object') parsed.departmentDrafts = {};
-            if (!Array.isArray(parsed.departmentUsageRecords)) parsed.departmentUsageRecords = [];
-            storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          }
-          return parsed;
+    if (raw !== null) {
+      let parsed;
+      try { parsed = JSON.parse(raw); }
+      catch { throw new Error('Saved inventory could not be read. Existing data has been left untouched.'); }
+      if (parsed?.version === 1 && ['items','transactions','logs','counts'].every(key => Array.isArray(parsed[key])) && parsed.drafts && parsed.settings) {
+        let changed = false;
+        // Preserve existing inventory, counts and audit history when adding department support.
+        for (const key of ['departmentTransactions', 'departmentCounts', 'departmentUsageRecords']) {
+          if (parsed[key] != null && !Array.isArray(parsed[key]))
+            throw new Error('Saved kitchen history has an unsupported format. Existing data has been left untouched.');
+          if (parsed[key] == null) { parsed[key] = []; changed = true; }
         }
+        if (parsed.departmentDrafts != null && (typeof parsed.departmentDrafts !== 'object' || Array.isArray(parsed.departmentDrafts)))
+          throw new Error('Saved kitchen drafts have an unsupported format. Existing data has been left untouched.');
+        if (parsed.departmentDrafts == null) {
+          parsed.departmentDrafts = {}; changed = true;
+        }
+        if (migrateKitchenDepartments(parsed)) changed = true;
+        if (changed) storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        return parsed;
       }
-      catch { /* Reinitialize invalid demo data. */ }
+      throw new Error('Saved inventory has an unsupported format. Existing data has been left untouched.');
     }
     const seed = createSeed(clock());
     storage.setItem(STORAGE_KEY, JSON.stringify(seed));
@@ -120,7 +126,7 @@ export function createMockService(storage, clock = () => new Date()) {
       if (!quantity) continue;
       const item = state.items.find(i => i.id === itemId);
       required(item && !item.deletedAt && KITCHEN_CATEGORIES.includes(item.category) &&
-        isKnownKitchenDepartment(department), 'An outstanding department balance needs review before kitchen stock can be consolidated.');
+        typeof department === 'string' && department.trim(), 'An outstanding department balance needs review before kitchen stock can be consolidated.');
       const before = getBalance(state.transactions, itemId).available;
       const reconciliationId = 'KITCHEN-' + itemId + '-' + department.replaceAll(' ', '-');
       const unitCost = departmentUnitCost(state, department, itemId, date);
@@ -152,7 +158,8 @@ export function createMockService(storage, clock = () => new Date()) {
     required(usedQuantity > 0 || wastedQuantity > 0, 'Enter a used or wasted quantity.');
     const submissionId = String(data.submissionId || '').trim();
     required(submissionId && submissionId.length <= 150, 'A valid submission reference is required.');
-    required(!state.departmentUsageRecords.some(r => r.submissionId === submissionId), 'This usage entry has already been recorded.');
+    const allUsage = [...state.departmentUsageRecords, ...(state.retainedKitchenUsageRecords || [])];
+    required(!allUsage.some(r => r.submissionId === submissionId), 'This usage entry has already been recorded.');
     const reason = String(data.reason || '').trim();
     const remarks = String(data.remarks || '').trim().slice(0, 500);
     if (wastedQuantity) {
@@ -162,7 +169,7 @@ export function createMockService(storage, clock = () => new Date()) {
     required(!usedQuantity || !item.expiryDate || item.expiryDate >= data.date, 'Expired items must be recorded as wastage.');
     const before = getBalance(state.transactions, item.id, { through: data.date }).available;
     required(round(usedQuantity + wastedQuantity) <= before, 'Used and wasted quantities exceed available central stock.');
-    const id = nextId(state.departmentUsageRecords, 'USE');
+    const id = nextId(allUsage, 'USE');
     const unitCost = centralUnitCost(state, item.id, data.date);
     const events = [];
     for (const [type, quantity] of [['CONSUMPTION', usedQuantity], ['WASTAGE', wastedQuantity]]) {

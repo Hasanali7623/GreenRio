@@ -3,9 +3,10 @@ import { Eye } from 'lucide-react';
 import { DataTable, IconButton, Modal, Pagination, usePaged } from '../common/UI.jsx';
 import { formatDate, timeIST, quantityLabel } from '../../utils/dates.js';
 import { TYPE_LABELS } from '../../services/ledger.js';
-import { stockHistoryTransactions } from '../../services/departmentLedger.js';
+import { stockHistoryTransactions, displayKitchenHistory } from '../../services/departmentLedger.js';
 
-function TransactionDetails({ transaction: t, item, onClose }) {
+function TransactionDetails({ transaction, item, onClose }) {
+  const t = displayKitchenHistory(transaction);
   const details = [
     ['Transaction ID',t.id],['Movement',TYPE_LABELS[t.type]],['Date',formatDate(t.date)],
     ['Recorded at',formatDate(t.at) + ' · ' + timeIST(t.at)],['Quantity',quantityLabel(t.quantity,item.unit)],

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
 import { useInventory } from '../../../context/InventoryContext.jsx';
-import { kitchenDepartmentFilterOptions, kitchenDepartmentLabel, departmentCountRows } from '../../../services/departmentLedger.js';
+import { KITCHEN_DEPARTMENTS, isKitchenDepartment, departmentCountRows } from '../../../services/departmentLedger.js';
 import { formatDate, number, round, timeIST } from '../../../utils/dates.js';
 import { exportCsv } from '../../../utils/export.js';
 import { Badge, Button, DataTable, ResponsiveDataTable, IconButton, Modal, PageHeading, Pagination, SearchBox, Select, usePaged } from '../../../components/common/UI.jsx';
@@ -14,8 +14,8 @@ function Difference({ value }) {
     {value > 0 ? '+' : ''}{number(value)}</span>;
 }
 function recordsFor(state) {
-  const finals = state.departmentCounts;
-  const drafts = Object.values(state.departmentDrafts).filter(d => !finals.some(c => c.key === d.key)).map(d => ({
+  const finals = state.departmentCounts.filter(c => isKitchenDepartment(c.department));
+  const drafts = Object.values(state.departmentDrafts).filter(d => isKitchenDepartment(d.department) && !finals.some(c => c.key === d.key)).map(d => ({
     ...d, status: 'Draft', rows: departmentCountRows(state,d.department,d.date).map(r => {
       const actual = d.entries[r.itemId]?.actual ?? null;
       return { ...r, actual, difference: actual == null || actual === '' ? null : round(Number(actual) - r.remaining),
@@ -77,7 +77,7 @@ function DepartmentHistory() {
     <div className="table-toolbar">
       <SearchBox value={search} onChange={setSearch} placeholder="Search items or admins..."/>
       <Select aria-label="Department" value={department} onChange={e => setDepartment(e.target.value)}>
-        {['All departments',...kitchenDepartmentFilterOptions(state)].map(d => <option key={d} value={d}>{kitchenDepartmentLabel(d)}</option>)}</Select>
+        {['All departments',...KITCHEN_DEPARTMENTS].map(d => <option key={d} value={d}>{d}</option>)}</Select>
       <Select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
         {['All categories','Cold Items','Kirana Items'].map(c => <option key={c}>{c}</option>)}</Select>
       <Select aria-label="Admin" value={admin} onChange={e => setAdmin(e.target.value)}>
@@ -91,7 +91,8 @@ function DepartmentHistory() {
 }
 export default function DailyHistory() {
   const { state } = useInventory();
-  const hasEarlier = state.departmentCounts.length > 0 || Object.keys(state.departmentDrafts).length > 0;
+  const hasEarlier = state.departmentCounts.some(c => isKitchenDepartment(c.department)) ||
+    Object.values(state.departmentDrafts).some(d => isKitchenDepartment(d.department));
   const [earlier,setEarlier] = useState(false);
   return <><PageHeading title="Daily stock history" subtitle="Review kitchen counts and saved drafts."/>
     {hasEarlier && <div className="tabs page-tabs">

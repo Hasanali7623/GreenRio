@@ -28,7 +28,8 @@ export default function DepartmentUsageForm({ initial, department, itemId, onCom
   const suggestedItem = state.items.find(i => i.id === (initial?.itemId || itemId) && !i.deletedAt && KITCHEN_CATEGORIES.includes(i.category));
   const [form,setForm] = useState(() => ({
     date: initial?.date || todayIST(), usageTime: initial?.usageTime || timeValueIST(),
-    department: initial?.department || (KITCHEN_DEPARTMENTS.includes(department) ? department : KITCHEN_DEPARTMENTS[0]),
+    department: KITCHEN_DEPARTMENTS.includes(initial?.department) ? initial.department :
+      (KITCHEN_DEPARTMENTS.includes(department) ? department : KITCHEN_DEPARTMENTS[0]),
     category: initial?.category || suggestedItem?.category || 'Kirana Items',
     itemId: initial?.itemId || suggestedItem?.id || '', usedQuantity: initial?.usedQuantity ? String(initial.usedQuantity) : '',
     wastedQuantity: initial?.wastedQuantity ? String(initial.wastedQuantity) : '', reason: initial?.reason || '',
