@@ -29,7 +29,6 @@ export default function LoginPage() {
   }
   return <div className="login-page">
     <section className="login-story">
-      <img className="login-hotel-photo" src="/image/Pasted%20image.png" alt="Green Rio hotel exterior"/>
       <div className="login-story-overlay" aria-hidden="true"/>
       <div className="login-brand"><Brand onDark/></div>
       <div className="login-story-content">

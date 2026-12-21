@@ -1,0 +1,171 @@
+/* One viewport-sized image layer is shared by the sign-in page and every route. */
+:root {
+  --glass-card: rgba(255, 255, 255, .88);
+  --glass-panel: rgba(255, 255, 255, .95);
+  --glass-bar: rgba(255, 255, 250, .92);
+  --glass-border: rgba(255, 255, 255, .72);
+  --glass-hero: rgba(18, 55, 42, .82);
+  --glass-heading: rgba(18, 55, 42, .89);
+  --glass-shadow: 0 5px 18px rgba(28, 35, 24, .14);
+}
+:root[data-theme="dark"] {
+  --glass-card: rgba(28, 43, 33, .90);
+  --glass-panel: rgba(28, 43, 33, .96);
+  --glass-bar: rgba(24, 39, 29, .94);
+  --glass-border: rgba(128, 162, 132, .35);
+  --glass-hero: rgba(17, 44, 29, .88);
+  --glass-heading: rgba(17, 44, 29, .92);
+  --glass-shadow: 0 5px 18px rgba(0, 0, 0, .25);
+}
+.global-layout {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+.global-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #243b2a;
+  background-image: linear-gradient(rgba(0, 0, 0, .25), rgba(0, 0, 0, .25)), url("/image/hotel-background.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+body, .app-content, .login-page, .login-form-side, :root .login-story {
+  background: transparent;
+}
+
+/* Keep text and controls on lightly tinted, high-contrast surfaces. */
+:root .panel,
+:root .login-form-wrap,
+:root .report-masthead,
+:root .modal-box,
+:root .popover {
+  background: var(--glass-panel);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+:root .metric-card {
+  background: var(--glass-card);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+:root .simple-department-card { border-top-color: var(--accent); }
+:root .report-masthead { border-top-color: var(--gold); }
+:root .topbar, :root .site-footer {
+  background: var(--glass-bar);
+  border-color: var(--glass-border);
+}
+:root .sidebar { background: rgba(18, 55, 42, .97); }
+:root[data-theme="dark"] .sidebar { background: rgba(19, 43, 30, .97); }
+:root .dashboard-welcome {
+  background: var(--glass-hero);
+  border-color: rgba(212, 175, 55, .45);
+  box-shadow: var(--glass-shadow);
+}
+:root .content-wrap > .page-heading {
+  padding: 15px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+}
+:root .content-wrap > .section-title {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid rgba(212, 175, 55, .35);
+  border-radius: 10px;
+  background: var(--glass-heading);
+  box-shadow: var(--glass-shadow);
+}
+:root .content-wrap > .section-title h2 { color: #fff9e9; }
+:root .content-wrap > .section-title p { color: #dce8dc; }
+:root .management-nav, :root .page-tabs {
+  padding: 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: var(--glass-bar);
+  box-shadow: var(--glass-shadow);
+}
+:root .report-filter-grid { padding-top: 18px; }
+:root .data-table th,
+:root .inventory-table th:last-child { background: var(--glass-bar); }
+:root .inventory-table td:last-child { background: var(--surface); }
+:root .login-footer {
+  padding: 7px 12px;
+  margin-top: 16px;
+  border-radius: 8px;
+  background: var(--glass-panel);
+}
+:root .login-story-overlay {
+  background: linear-gradient(180deg, rgba(12, 38, 24, .18) 0%, transparent 38%, rgba(10, 30, 18, .48) 100%);
+}
+
+/* A very light glass effect keeps the restaurant details visible. */
+@supports (backdrop-filter: blur(2px)) {
+  .metric-card, .login-form-wrap, .report-masthead {
+    backdrop-filter: blur(2px);
+  }
+}
+@media (max-width: 1023px) {
+  .global-background { background-attachment: scroll; }
+}
+@media (min-width: 741px) and (max-width: 1650px) {
+  /* Let dense inventory columns wrap without the actions covering status text. */
+  .desktop-inventory-table .data-table th,
+  .desktop-inventory-table .data-table td {
+    padding: 10px 4px;
+    white-space: normal;
+    font-size: 12px;
+    overflow-wrap: normal;
+  }
+  .desktop-inventory-table .data-table th:first-child,
+  .desktop-inventory-table .data-table td:first-child { padding-left: 12px; }
+  .desktop-inventory-table .data-table th:last-child,
+  .desktop-inventory-table .data-table td:last-child {
+    position: static;
+    padding-right: 10px;
+    box-shadow: none;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1180px), (min-width: 741px) and (max-width: 900px) {
+  /* Use the existing compact inventory cards where the full table cannot fit. */
+  .desktop-inventory-table { display: none; }
+  .mobile-inventory-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mobile-inventory-cards .mobile-stock-card { padding: 15px 16px; border-top: 1px solid var(--line); }
+  .mobile-inventory-cards .mobile-stock-card:nth-child(even) { border-left: 1px solid var(--line); }
+  .mobile-inventory-cards .mobile-card-heading { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .mobile-inventory-cards .mobile-card-heading > div { display: flex; flex-direction: column; gap: 2px; }
+  .mobile-inventory-cards .mobile-card-heading strong { color: var(--text); font-weight: 700; }
+  .mobile-inventory-cards .mobile-card-heading small,
+  .mobile-inventory-cards .mobile-stock-values span { color: var(--muted); font-size: 11px; }
+  .mobile-inventory-cards .mobile-stock-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 10px 0; }
+  .mobile-inventory-cards .mobile-stock-values > div { display: flex; flex-direction: column; gap: 2px; }
+  .mobile-inventory-cards .mobile-stock-values strong { color: var(--text); font-size: 12px; }
+  .mobile-inventory-cards .mobile-card-actions { display: flex; justify-content: flex-end; }
+}
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .breadcrumbs > span:first-child, .breadcrumbs > svg:first-of-type { display: none; }
+}
+@media (max-width: 740px) {
+  :root .management-nav { flex-wrap: wrap; overflow: visible; gap: 4px; }
+  :root .management-nav a { padding: 7px 9px; font-size: 12px; }
+  :root .login-form-wrap { position: relative; }
+  .login-form-top { position: absolute; top: 19px; right: 19px; margin: 0; }
+  .login-form-wrap h2 { padding-right: 44px; }
+  :root .content-wrap > .page-heading { padding: 13px 14px; }
+  :root .content-wrap > .section-title { padding: 7px 11px; }
+  :root .login-footer { margin-top: 12px; text-align: center; }
+}
+@media (forced-colors: active) {
+  .global-background { display: none; }
+  :root .content-wrap > .section-title h2,
+  :root .content-wrap > .section-title p { color: CanvasText; }
+}
