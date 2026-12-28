@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Armchair, Snowflake, Wheat, Utensils, TriangleAlert, CalendarDays, UserRound, PackageMinus, ArrowUpRight } from 'lucide-react';
+import { Armchair, Snowflake, Wheat, Utensils, TriangleAlert, CalendarDays, UserRound, PackageMinus, ArrowUpRight, Leaf, Layers } from 'lucide-react';
 import { useInventory } from '../../context/InventoryContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getBalance, isLowStock, stockStatus } from '../../services/ledger.js';
@@ -9,6 +9,7 @@ import { todayIST, formatDate, quantityLabel } from '../../utils/dates.js';
 import { Badge, EmptyState } from '../../components/common/UI.jsx';
 import DepartmentUsageCards from '../../components/departments/DepartmentUsageCards.jsx';
 import DepartmentUsageTable from '../../components/departments/DepartmentUsageTable.jsx';
+import './dashboard.css';
 
 const inventoryCards = [
   ['Banquet inventory', 'Banquet', Armchair, '/banquet/inventory'],
@@ -17,14 +18,18 @@ const inventoryCards = [
 ];
 function Welcome({ date, admin }) {
   return <section className="dashboard-welcome">
-    <svg className="welcome-ornament" viewBox="0 0 390 210" fill="none" aria-hidden="true">
-      {[0, 13, 26, 39, 52].map(n => <path key={n}
-        d={`M${45+n} 210V${112+n*.38}a${150-n} ${150-n} 0 0 1 ${300-2*n} 0V210`}/>)}
-      <path d="M0 191h390M0 202h390"/>
+    <svg className="welcome-ornament" viewBox="0 0 340 190" fill="none" aria-hidden="true">
+      {[0, 9, 18, 27].map(n => <path key={n}
+        d={`M${79+n} 184V${83+n*.45}Q${79+n} ${43+n} 170 ${12+n*1.5}Q${261-n} ${43+n} ${261-n} ${83+n*.45}V184`}/>)}
+      {[22, 252].map(x => <g key={x}>
+        <path d={`M${x} 184v-65q0-22 22-36q22 14 22 36v65`}/>
+        <path d={`M${x+6} 184v-63q0-17 16-28q16 11 16 28v63`}/>
+      </g>)}
+      <path d="M0 173h340M0 181h340M0 188h340M170 50v123M121 173V94q0-22 49-43q49 21 49 43v79"/>
     </svg>
     <div className="welcome-copy">
       <div className="welcome-eyebrow"><span/> Green Rio workspace</div>
-      <h1>Welcome to Green Rio</h1>
+      <h1>Welcome to Green Rio <Leaf className="welcome-leaf" aria-hidden="true"/></h1>
       <p>Banquet &amp; Kitchen Stock Management</p>
     </div>
     <div className="welcome-meta">
@@ -33,7 +38,7 @@ function Welcome({ date, admin }) {
     </div>
   </section>;
 }
-function Metric({ label, value, icon: Icon, to, href, caption, tone = 'green' }) {
+function Metric({ label, value, icon: Icon, to, href, caption, tone = 'emerald' }) {
   const content = <>
     <div className="metric-top"><span className={'metric-icon metric-' + tone}><Icon size={21}/></span>
       {(to || href) && <ArrowUpRight className="metric-arrow" size={16}/>}</div>
@@ -41,9 +46,10 @@ function Metric({ label, value, icon: Icon, to, href, caption, tone = 'green' })
     <div className="metric-label">{label}</div>
     <div className="metric-caption">{caption}</div>
   </>;
-  if (to) return <Link className="metric-card" to={to}>{content}</Link>;
-  if (href) return <a className="metric-card" href={href}>{content}</a>;
-  return <div className="metric-card">{content}</div>;
+  const className = 'metric-card metric-tone-' + tone;
+  if (to) return <Link className={className} to={to}>{content}</Link>;
+  if (href) return <a className={className} href={href}>{content}</a>;
+  return <div className={className}>{content}</div>;
 }
 function UnitMetric({ totals }) {
   const entries = Object.entries(totals).filter(([,value]) => value > 0);
@@ -60,19 +66,20 @@ export default function Dashboard() {
   const wasted = quantitiesByUnit(usage,'wastedQuantity');
   const alerts = items.filter(i => isLowStock(i.available,i.minStock))
     .sort((a,b) => a.available - b.available || a.name.localeCompare(b.name));
-  return <>
+  return <div className="dashboard-page">
     <Welcome date={today} admin={admin}/>
-    <div className="section-title summary-title"><div><h2>Stock summary</h2><p>Current inventory and today's activity</p></div></div>
+    <div className="dashboard-section-heading"><span className="dashboard-section-icon"><Layers size={21}/></span>
+      <div><h2>Stock summary</h2><p>Current inventory and today's activity</p></div></div>
     <div className="simple-dashboard-grid">
       {inventoryCards.map(([label,category,icon,to], index) =>
         <Metric key={category} label={label} value={items.filter(i => i.category === category).length}
-          icon={icon} to={to} caption="Active inventory items" tone={index === 1 ? 'sage' : index === 2 ? 'wood' : 'green'}/>)}
-      <Metric label="Today's usage" value={<UnitMetric totals={used}/>} icon={Utensils} caption="By measurement unit" tone="sage"/>
-      <Metric label="Today's wastage" value={<UnitMetric totals={wasted}/>} icon={TriangleAlert} caption="By measurement unit" tone="wood"/>
-      <Metric label="Low stock" value={alerts.length} icon={PackageMinus} href="#stock-alerts" caption="At or below alert level" tone="gold"/>
+          icon={icon} to={to} caption="Active inventory items" tone={['emerald','blue','gold'][index]}/>)}
+      <Metric label="Today's usage" value={<UnitMetric totals={used}/>} icon={Utensils} caption="By measurement unit" tone="green"/>
+      <Metric label="Today's wastage" value={<UnitMetric totals={wasted}/>} icon={TriangleAlert} caption="By measurement unit" tone="orange"/>
+      <Metric label="Low stock" value={alerts.length} icon={PackageMinus} href="#stock-alerts" caption="At or below alert level" tone="red"/>
     </div>
     <DepartmentUsageCards state={state}/>
-    <DepartmentUsageTable dashboard/>
+    <div className="dashboard-usage-table"><DepartmentUsageTable dashboard/></div>
     <section className="panel alerts-panel" id="stock-alerts">
       <div className="panel-heading"><div><h2>Low-stock alerts</h2><p>Items at or below their configured alert level</p></div>
         <span className="alert-heading-icon"><TriangleAlert size={19}/></span></div>
@@ -85,5 +92,5 @@ export default function Dashboard() {
         {!alerts.length && <EmptyState title="All clear" text="No items are low on stock."/>}
       </div>
     </section>
-  </>;
+  </div>;
 }

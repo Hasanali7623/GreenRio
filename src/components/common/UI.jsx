@@ -1,6 +1,15 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, ChevronLeft, ChevronRight, X, PackageOpen, AlertCircle, LoaderCircle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Search, ChevronLeft, ChevronRight, X, PackageOpen, AlertCircle, LoaderCircle,
+  Armchair, CalendarDays, History, Snowflake, Wheat, Utensils, ClipboardCheck, FileBarChart, ScrollText } from 'lucide-react';
+
+const headingIcons = {
+  '/banquet/inventory': Armchair, '/banquet/monthly-count': CalendarDays, '/banquet/monthly-history': History,
+  '/kitchen/cold-items': Snowflake, '/kitchen/kirana-items': Wheat, '/kitchen/department-consumption': Utensils,
+  '/kitchen/daily-count': ClipboardCheck, '/kitchen/daily-history': History,
+  '/reports': FileBarChart, '/activity-logs': ScrollText
+};
 
 export function Button({ variant = 'primary', size = '', className = '', children, ...props }) {
   return <button className={`btn btn-${variant} ${size ? 'btn-' + size : ''} ${className}`} {...props}>{children}</button>;
@@ -9,8 +18,11 @@ export function IconButton({ label, className = '', children, ...props }) {
   return <button type="button" aria-label={label} title={label} className={'icon-btn ' + className} {...props}>{children}</button>;
 }
 export function PageHeading({ title, subtitle, children, eyebrow }) {
+  const { pathname } = useLocation();
+  const Icon = headingIcons[pathname] || PackageOpen;
   return <div className="page-heading">
-    <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
+    <div className="page-heading-content"><span className="page-heading-icon" aria-hidden="true"><Icon size={24}/></span>
+      <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>
     {children && <div className="heading-actions">{children}</div>}
   </div>;
 }
@@ -73,6 +85,7 @@ export function DataTable({ columns, rows, rowKey = row => row.id, emptyText, cl
 const modalStack = [];
 let bodyOverflow = '';
 export function Modal({ title, subtitle, children, onClose, wide = false }) {
+  const { pathname } = useLocation();
   const titleId = useId();
   const box = useRef(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
@@ -104,7 +117,7 @@ export function Modal({ title, subtitle, children, onClose, wide = false }) {
       if (previous?.isConnected) previous.focus?.();
     };
   }, []);
-  return createPortal(<div className="modal-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+  return createPortal(<div className={'modal-overlay' + (pathname === '/dashboard' ? '' : ' workspace-modal')} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} className={'modal-box ' + (wide ? 'modal-wide' : '')}>
       <div className="modal-header"><div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
         <IconButton label="Close dialog" onClick={onClose}><X size={19}/></IconButton></div>

@@ -30,7 +30,7 @@ export default function AppLayout() {
     if (window.matchMedia('(max-width: 1023px)').matches) setMobileOpen(v => !v);
     else setCollapsed(v => !v);
   }
-  return <div className={'app-shell ' + (collapsed ? 'is-collapsed' : '')}>
+  return <div className={'app-shell ' + (pathname === '/dashboard' ? 'is-dashboard ' : '') + (collapsed ? 'is-collapsed' : '')}>
     <Sidebar collapsed={collapsed} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)}
       onLogout={() => { setMobileOpen(false); setLogoutOpen(true); }}/>
     <div className="app-content">
@@ -51,7 +51,7 @@ export default function AppLayout() {
             <span className="user-info"><strong>{admin.name}</strong><small>Administrator</small></span></div>
         </div>
       </header>
-      <main className="main-area"><div className="content-wrap">
+      <main className="main-area"><div className={'content-wrap' + (pathname === '/dashboard' ? '' : ' workspace-pages')}>
         {consolidationError && <div className="notice notice-warning" role="alert">Kitchen stock could not be reconciled. {consolidationError}</div>}
         <Outlet/></div></main>
       <footer className="site-footer"><BrandFooter/></footer>
