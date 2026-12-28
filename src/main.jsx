@@ -8,4 +8,6 @@ import './green-rio.css';
 import './dark-mode.css';
 import './glass-background.css';
 import './workspace-pages.css';
+import './readability.css';
+import './workspace-polish.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><ThemeProvider><GlobalBackground><App/></GlobalBackground></ThemeProvider></React.StrictMode>);

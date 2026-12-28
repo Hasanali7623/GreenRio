@@ -1,0 +1,56 @@
+/* Shared Green Rio typography and navigation */
+:root { --forest: #063d2e; --green: #047857; --gold: #d4af37; --ivory: #fffef8; }
+:root[data-theme="dark"] { --forest: #b8dfc3; --green: #8dd5a2; --ivory: #111c16; }
+:root body { font-size: 16px; line-height: 1.5; }
+:root .app-shell .sidebar {
+  background: #063d2e;
+  border-right-color: #47765d;
+}
+:root .app-shell .sidebar-brand { border-bottom-color: rgba(212,175,55,.38); }
+:root .app-shell .sidebar-nav .sidebar-label { font-size: 12px; color: #d3e0cf; }
+:root .app-shell .nav-item {
+  min-height: 46px; font-size: 16px; font-weight: 600; color: #f1f6ed;
+  transition: background-color .16s ease, box-shadow .16s ease;
+}
+:root .app-shell .nav-item > svg:first-child { color: #d6e6d4; }
+:root .app-shell .nav-item:hover { background: #12563f; }
+:root .app-shell .nav-item.nav-active { background: #047857; box-shadow: inset 4px 0 0 #d4af37; color: #fffef8; }
+:root .app-shell .nav-item.nav-active > svg:first-child { color: #f8dc7c; }
+:root .app-shell .sidebar .brand-text strong { font-size: 23px; color: #f7e6a4; }
+:root .app-shell .sidebar .brand-text span { font-size: 11px; }
+:root .app-shell .topbar .breadcrumbs,
+:root .app-shell .topbar .user-info strong { font-size: 15px; }
+:root .app-shell .topbar .user-info small { font-size: 13px; }
+:root .app-shell .page-heading h1 { font-size: clamp(28px,2.4vw,32px); }
+:root .app-shell .page-heading p,
+:root .app-shell .panel-heading p,
+:root .app-shell .field-hint,
+:root .login-page .login-subtitle { font-size: 15px; }
+:root .app-shell .panel-heading h2,
+:root .app-shell .section-title h2,
+:root .modal-box .modal-header h2 { font-size: clamp(22px,1.8vw,24px); }
+:root .app-shell .btn, :root .login-page .btn, :root .modal-box .btn {
+  font-size: 16px; font-weight: 600; min-height: 44px; height: auto; padding: 9px 15px;
+}
+:root .app-shell .control, :root .login-page .control, :root .modal-box .control,
+:root .app-shell .table-toolbar .control { font-size: 16px; min-height: 44px; }
+:root .app-shell .field-label, :root .login-page .field-label, :root .modal-box .field-label { font-size: 16px; font-weight: 600; }
+:root .app-shell .search-box input { font-size: 16px; }
+:root .app-shell .search-box { min-height: 44px; }
+:root .app-shell .data-table { font-size: 16px; }
+:root .app-shell .data-table th { font-size: 16px; font-weight: 650; }
+:root .app-shell .data-table td { font-size: 16px; }
+:root .app-shell .management-nav a, :root .app-shell .page-tabs button { font-size: 16px; }
+:root .app-shell .mobile-card-title,
+:root .app-shell .mobile-card-heading strong { font-size: 18px; }
+:root .app-shell .mobile-stock-values span,
+:root .app-shell .mobile-card-heading small { font-size: 14px; }
+:root .app-shell .mobile-stock-values strong { font-size: 16px; }
+@media (max-width: 740px) {
+  :root .app-shell .page-heading h1 { font-size: 28px; }
+  :root .app-shell .table-toolbar .control { min-width: 0; }
+  :root .app-shell .sidebar .nav-item { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .app-shell .nav-item { transition: none; }
+}

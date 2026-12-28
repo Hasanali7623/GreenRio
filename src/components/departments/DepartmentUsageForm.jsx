@@ -22,7 +22,7 @@ function TimePicker({ value, onChange, id }) {
       <option>AM</option><option>PM</option></Select>
   </div>;
 }
-export default function DepartmentUsageForm({ initial, department, itemId, onComplete, onCancel }) {
+export default function DepartmentUsageForm({ initial, department, itemId, intent, onComplete, onCancel }) {
   const { state, run } = useInventory();
   const { admin } = useAuth();
   const suggestedItem = state.items.find(i => i.id === (initial?.itemId || itemId) && !i.deletedAt && KITCHEN_CATEGORIES.includes(i.category));
@@ -76,10 +76,10 @@ export default function DepartmentUsageForm({ initial, department, itemId, onCom
       <Field label="Item" required><Select required value={form.itemId} onChange={e => set('itemId',e.target.value)}>
         <option value="">Select an item</option>{items.map(i => <option key={i.id} value={i.id}>{i.name} · {i.id}</option>)}</Select></Field>
       <Field label="Available stock"><input className="control" disabled value={item ? quantityLabel(stock,item.unit) : 'Select an item first'}/></Field>
-      <Field label="Used quantity"><input className="control" type="number" min="0" step="0.001" value={form.usedQuantity}
-        onChange={e => set('usedQuantity',e.target.value)} placeholder="0"/></Field>
-      <Field label="Wasted quantity"><input className="control" type="number" min="0" step="0.001" value={form.wastedQuantity}
-        onChange={e => set('wastedQuantity',e.target.value)} placeholder="0"/></Field>
+      {(intent === 'wastage' ? [['wastedQuantity','Wasted quantity'],['usedQuantity','Used quantity']] :
+        [['usedQuantity','Used quantity'],['wastedQuantity','Wasted quantity']]).map(([key,label]) =>
+        <Field key={key} label={label}><input className="control" type="number" min="0" step="0.001" value={form[key]}
+          onChange={e => set(key,e.target.value)} placeholder="0"/></Field>)}
       <Field label="Unit"><input className="control" disabled value={item?.unit || '—'}/></Field>
       <Field label="Recorded by"><input className="control" disabled value={admin.name}/></Field>
       {(Number(form.wastedQuantity) > 0) && <Field label="Wastage reason" required><Select required value={form.reason} onChange={e => set('reason',e.target.value)}>

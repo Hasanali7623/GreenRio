@@ -1,0 +1,315 @@
+/* Green Rio workspace surfaces. Dashboard presentation is deliberately independent. */
+:root :is(.workspace-pages, .workspace-modal, .login-page) {
+  --wp-surface: rgba(255, 254, 248, .97);
+  --wp-soft: #eef4eb;
+  --wp-line: #d4dfd1;
+  --wp-ink: #063d2e;
+  --wp-text: #1f2937;
+  --wp-muted: #526257;
+  --wp-input: #fff;
+  --wp-hover: #e5f2e9;
+  --wp-gold: #b69231;
+  --wp-shadow: 0 5px 18px rgba(12, 43, 28, .13);
+  color: var(--wp-text);
+}
+:root[data-theme="dark"] :is(.workspace-pages, .workspace-modal, .login-page) {
+  --wp-surface: rgba(28, 43, 33, .97);
+  --wp-soft: #26392c;
+  --wp-line: #405646;
+  --wp-ink: #d2ead5;
+  --wp-text: #e3ebe4;
+  --wp-muted: #acbdae;
+  --wp-input: #24362a;
+  --wp-hover: #304937;
+  --wp-gold: #d4af37;
+  --wp-shadow: 0 5px 18px rgba(0, 0, 0, .26);
+}
+
+:root .workspace-pages .page-heading {
+  padding: 22px 24px;
+  border: 1px solid var(--wp-line);
+  border-left: 4px solid var(--wp-gold);
+  border-radius: 18px;
+  background: var(--wp-surface);
+  box-shadow: var(--wp-shadow);
+}
+:root .workspace-pages .page-heading h1 {
+  color: var(--wp-ink);
+  font-size: clamp(30px, 2.4vw, 32px);
+  line-height: 1.2;
+}
+:root .workspace-pages .page-heading p,
+:root .workspace-pages .panel-heading p,
+:root .workspace-pages .field-hint,
+:root .workspace-modal .field-hint,
+:root .login-page .field-hint {
+  color: var(--wp-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root .workspace-pages .page-heading-icon,
+:root .workspace-pages .panel-icon {
+  color: var(--wp-ink);
+  background: var(--wp-soft);
+  border-color: var(--wp-line);
+}
+:root .workspace-pages .page-heading-icon {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+  border-radius: 15px;
+}
+:root .workspace-pages :is(.panel, .report-masthead) {
+  background: var(--wp-surface);
+  border-color: var(--wp-line);
+  border-radius: 18px;
+  box-shadow: var(--wp-shadow);
+}
+:root .workspace-pages .panel-heading {
+  gap: 12px;
+  padding: 20px 22px 16px;
+}
+:root .workspace-pages .panel-heading h2,
+:root .workspace-pages .section-title h2,
+:root .workspace-modal .modal-header h2 {
+  color: var(--wp-ink);
+  font-size: clamp(22px, 1.8vw, 24px);
+  line-height: 1.25;
+}
+:root .workspace-pages .report-masthead {
+  border-top: 3px solid var(--wp-gold);
+}
+:root .workspace-pages .report-masthead .page-heading {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+:root .workspace-pages :is(.management-nav, .page-tabs) {
+  background: var(--wp-surface);
+  border-color: var(--wp-line);
+  border-radius: 14px;
+  box-shadow: var(--wp-shadow);
+}
+:root .workspace-pages :is(.management-nav a, .page-tabs button) {
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color .16s ease, color .16s ease;
+}
+:root .workspace-pages :is(.management-nav a, .page-tabs button):hover {
+  background: var(--wp-hover);
+  color: var(--wp-ink);
+}
+:root .workspace-pages :is(.management-nav a, .page-tabs button).selected {
+  background: var(--wp-soft);
+  color: var(--wp-ink);
+  box-shadow: inset 0 -2px 0 var(--wp-gold);
+}
+:root .workspace-pages .table-toolbar {
+  gap: 12px;
+  padding: 15px 20px;
+  background: var(--wp-soft);
+  border-color: var(--wp-line);
+}
+:root .workspace-pages .table-scroll {
+  scrollbar-color: var(--wp-line) var(--wp-soft);
+}
+:root .workspace-pages .data-table {
+  color: var(--wp-text);
+  font-size: 16px;
+}
+:root .workspace-pages .data-table th,
+:root .workspace-pages .desktop-inventory-table .data-table th {
+  padding: 13px 16px;
+  color: var(--wp-ink);
+  background: var(--wp-soft);
+  border-color: var(--wp-line);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-align: left;
+}
+:root .workspace-pages .data-table td,
+:root .workspace-pages .desktop-inventory-table .data-table td {
+  padding: 15px 16px;
+  color: var(--wp-text);
+  border-color: var(--wp-line);
+  font-size: 16px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+:root .workspace-pages .data-table :is(th, td):first-child { padding-left: 22px; }
+:root .workspace-pages .data-table :is(th, td):last-child { padding-right: 22px; }
+:root .workspace-pages .data-table strong { color: var(--wp-ink); }
+:root .workspace-pages .data-table tbody tr:hover,
+:root .workspace-pages .data-table tbody tr:hover td,
+:root .workspace-pages .inventory-table tr:hover td:last-child {
+  background: var(--wp-hover);
+}
+:root .workspace-pages .data-table :is(.cell-stack small, .muted-cell),
+:root .workspace-pages .pagination {
+  color: var(--wp-muted);
+  font-size: 14px;
+}
+:root .workspace-pages .pagination {
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-color: var(--wp-line);
+}
+:root .workspace-pages .pagination .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-color: var(--wp-line);
+}
+:root .workspace-pages :is(.mobile-stock-card, .mobile-count-card, .mobile-responsive-card) {
+  background: var(--wp-surface);
+  border-color: var(--wp-line);
+  border-radius: 15px;
+  box-shadow: var(--wp-shadow);
+}
+:root .workspace-pages :is(.mobile-card-title, .mobile-card-heading strong) {
+  color: var(--wp-ink);
+  font-size: 18px;
+}
+
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn {
+  min-height: 44px;
+  height: auto;
+  padding: 9px 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn-primary {
+  color: #fff;
+  background: #047857;
+  border-color: #047857;
+  box-shadow: 0 2px 5px rgba(6, 61, 46, .18);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn-primary:hover:not(:disabled) {
+  background: #065f46;
+  border-color: #065f46;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn-secondary {
+  color: var(--wp-ink);
+  background: var(--wp-input);
+  border-color: var(--wp-line);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) :is(.btn-secondary, .btn-ghost):hover:not(:disabled) {
+  color: var(--wp-ink);
+  background: var(--wp-hover);
+  border-color: var(--wp-line);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn-danger {
+  color: #fff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .btn-danger:hover:not(:disabled) {
+  background: #991b1b;
+  border-color: #991b1b;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) :is(.btn, .icon-btn, .control, .management-nav a, .page-tabs button):focus-visible {
+  outline: 2px solid var(--wp-gold);
+  outline-offset: 2px;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) :is(.control, .search-box) {
+  min-height: 44px;
+  color: var(--wp-text);
+  background-color: var(--wp-input);
+  border: 1px solid var(--wp-line);
+  border-radius: 10px;
+  font-size: 16px;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .control:focus,
+:root :is(.workspace-pages, .workspace-modal, .login-page) .search-box:focus-within {
+  border-color: #047857;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, .18);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .search-box input {
+  color: var(--wp-text);
+  font-size: 16px;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .field-label {
+  color: var(--wp-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) select.control option {
+  color: var(--wp-text);
+  background: var(--wp-input);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .control:disabled {
+  color: var(--wp-muted);
+  background-color: var(--wp-soft);
+}
+:root :is(.workspace-pages, .workspace-modal, .login-page) .form-error {
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+:root :is(.workspace-pages, .workspace-modal) .badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+:root .workspace-modal .modal-box {
+  background: var(--wp-surface);
+  border-color: var(--wp-line);
+  border-top: 3px solid var(--wp-gold);
+  border-radius: 18px;
+  box-shadow: 0 16px 48px rgba(10, 34, 20, .3);
+}
+:root .workspace-modal .modal-header,
+:root .workspace-modal .modal-actions {
+  padding: 18px 22px;
+  border-color: var(--wp-line);
+}
+:root .workspace-modal .modal-header p,
+:root .workspace-modal .modal-body > p {
+  color: var(--wp-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root .workspace-modal .modal-body { padding: 20px 22px; }
+:root .login-page .login-form-wrap {
+  color: var(--wp-text);
+  background: var(--wp-surface);
+  border-color: var(--wp-line);
+  border-top: 3px solid var(--wp-gold);
+  box-shadow: var(--wp-shadow);
+}
+:root .login-page .login-form-wrap h2 {
+  color: var(--wp-ink);
+  font-size: 32px;
+}
+:root .login-page .login-subtitle { color: var(--wp-muted); font-size: 14px; }
+
+@media (max-width: 740px) {
+  :root .workspace-pages .page-heading { padding: 16px; }
+  :root .workspace-pages .page-heading h1 { font-size: 28px; }
+  :root .workspace-pages .page-heading-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+  :root .workspace-pages .panel-heading,
+  :root .workspace-pages .table-toolbar { padding: 14px; }
+  :root .workspace-pages .table-toolbar .control { min-width: 0; }
+  :root .workspace-modal .modal-header,
+  :root .workspace-modal .modal-body,
+  :root .workspace-modal .modal-actions { padding: 14px; }
+  :root .workspace-modal .modal-actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.workspace-pages, .workspace-modal, .login-page) :is(.btn, .management-nav a, .page-tabs button) {
+    transition: none;
+  }
+}
